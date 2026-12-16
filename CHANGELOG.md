@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.5
+
+- Made for Survival Log 1.2.24311.
+
 ## 0.8.4
 
 - Small speed up: the mod reads the time and the frame in a cheaper way.
