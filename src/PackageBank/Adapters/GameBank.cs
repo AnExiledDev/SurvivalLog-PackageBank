@@ -22,6 +22,9 @@ internal sealed class GameBank : IBankGame
     /// <summary>The pet species the doghouse penalty is for (Config_Pet: 1 is the cat, 2 the dog).</summary>
     private const int DogSpecies = 2;
 
+    /// <summary>What the coop's Clean All button sends Furniture.OnHusbandryCleanDung: the manure on the floor and in the trough.</summary>
+    private const int AllManure = -3;
+
     private static readonly Comparison<HomeSpot> ById = (a, b) => a.Id.CompareTo(b.Id);
 
     private readonly Action<string> _log;
@@ -32,6 +35,7 @@ internal sealed class GameBank : IBankGame
     private readonly KeyedMemo<(IntPtr Config, bool IsChinese, bool HasIcons), FurnitureInfo> _furniture;
     private readonly Task<(IconIndex Icons, string Note)> _iconScan;
     private readonly List<HomeSpot> _spots = new();
+    private readonly List<Installing> _installing = new();
 
     private IconIndex? _icons;
     private IReadOnlySet<int>? _storyFurniture;
@@ -44,6 +48,8 @@ internal sealed class GameBank : IBankGame
     private BankContents? _contents;
     private long _contentsGeneration;
     private long _failedPrint;
+
+    private bool _isLoadPending;
 
     private int _loggedHomeCount = -1;
     private string? _loggedNotReady;
@@ -139,6 +145,7 @@ internal sealed class GameBank : IBankGame
         }
 
         _log($"banked {package.Name} (furniture {package.ConfigId}, package {package.Id}) into slot {entry.Slot}");
+        counters.Remove(PackageLooks.Key(package.Id));
 
         try
         {
@@ -210,6 +217,8 @@ internal sealed class GameBank : IBankGame
                 ReportOnce("give back the color", ex);
             }
 
+            if (entry.Skin != 0) counters[PackageLooks.Key(id)] = entry.Skin;
+
             if (entry.IsPurchased) _shop.TakenOut(entry.ConfigId, entry.Paid, NameOf(config, entry.ConfigId), Row(config, entry.ConfigId));
 
             _shop.Recount(build);
@@ -265,6 +274,7 @@ internal sealed class GameBank : IBankGame
             _log($"packed up {piece.Name} (furniture {piece.ConfigId}, piece {piece.Id}) as package {id}");
             Step("mark the package refundable", () => build.AddPurchased(id, 0, piece.Paid));
             Step("give back the color", () => Dye(agents, id, piece.Dye));
+            Step("keep the look", () => KeepLook(id, piece.Skin));
             AfterPackUp(build, piece);
 
             return true;
@@ -299,7 +309,10 @@ internal sealed class GameBank : IBankGame
         if (BlockOf(furniture) is { } block) return block.Length > 0 ? block : "the game will not take it down right now";
         if (LossOf(furniture) is { } loss) return LossReason(loss);
 
-        var piece = new PlacedPiece(id, configId, NameOf(config, configId), Size: null, furniture._DyeSlot_k__BackingField, HoldsItems: false, Block: null, IsStory: false, Paid: RefundPaid(row));
+        // No look goes with it: the package is for the game without the mod, which keeps no look on a package.
+        var piece = new PlacedPiece(id, configId, NameOf(config, configId), Size: null, furniture._DyeSlot_k__BackingField, HoldsItems: false, Block: null, IsStory: false, Paid: RefundPaid(row), Manure: ManureOf(furniture));
+
+        if (piece.Manure > 0 && !GiveBackManure(piece)) return "the player's inventory has no room for its manure";
 
         return PackUp(piece) ? null : "no free spot in the yard, or it would not come down";
     }
@@ -431,6 +444,65 @@ internal sealed class GameBank : IBankGame
         bag.DyeSlot = dye;
     }
 
+    /// <summary>The game keeps no look on a package, so the save's counters hold it until the package is installed.</summary>
+    private void KeepLook(long packageId, int skin)
+    {
+        if (skin == 0) return;
+
+        var counters = Counters();
+
+        if (counters == null)
+        {
+            _log($"package {packageId} lost its look: the bank's save record was not found");
+
+            return;
+        }
+
+        counters[PackageLooks.Key(packageId)] = skin;
+    }
+
+    /// <summary>
+    /// Does what the coop's Clean All button does (Furniture.OnHusbandryCleanDung): one manure at a time into the player's
+    /// inventory, from the floor and then the trough, until it is empty or one does not fit. When one does not fit, the
+    /// game shows its own "inventory is full" text and the rest stays in the coop.
+    /// </summary>
+    public bool GiveBackManure(PlacedPiece piece)
+    {
+        try
+        {
+            var agents = LoadedGame()?.Agents;
+            var furniture = agents == null ? null : PlacedFurniture(agents, piece.Id);
+            var husbandry = furniture == null ? null : AgentTools.GetAgentComponent<HusbandryComponent>(furniture);
+
+            // With the coop gone there is no manure to move, and Pack up says why it stopped.
+            if (furniture == null || husbandry == null) return true;
+
+            furniture.OnHusbandryCleanDung(AllManure);
+
+            var left = husbandry.Dung + husbandry.TroughDung;
+
+            _log(left > 0
+                ? $"{piece.Name} (piece {piece.Id}) still has {left} manure: the player's inventory is full, so it stays put"
+                : $"gave the player the {piece.Manure} manure in {piece.Name} (piece {piece.Id})");
+
+            return left <= 0;
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("give back the manure", ex);
+
+            return false;
+        }
+    }
+
+    /// <summary>The manure on the floor and in the trough, which the game throws away when the coop comes down.</summary>
+    private static int ManureOf(Furniture furniture)
+    {
+        var husbandry = AgentTools.GetAgentComponent<HusbandryComponent>(furniture);
+
+        return husbandry == null ? 0 : Math.Max(0, husbandry.Dung) + Math.Max(0, husbandry.TroughDung);
+    }
+
     /// <summary>
     /// Writes an entry another mod deposits, straight into the save's counters, and has the shop count again. False with
     /// no save loaded.
@@ -497,9 +569,14 @@ internal sealed class GameBank : IBankGame
         }
     }
 
-    /// <summary>Before a save loads: the pieces with no package in the game get their box, so a saved package of one shows.</summary>
+    /// <summary>
+    /// Before a save loads: the pieces with no package in the game get their box, so a saved package of one shows. The
+    /// kept looks wait for the game to give the packages their new ids (AfterLoad).
+    /// </summary>
     public void BeforeLoad()
     {
+        _isLoadPending = true;
+
         try
         {
             if (GameSingleton.Existing<ConfigManager>() is { } config) _boxes.Ensure(config);
@@ -508,6 +585,170 @@ internal sealed class GameBank : IBankGame
         {
             ReportOnce("give the pieces with no package a box", ex);
         }
+    }
+
+    /// <summary>
+    /// Every load gives each package a new id, and BuildComponent.LoadGame moves the yard list to the new ids through the
+    /// load's map (old id to new). The kept looks move the same way, right after it, and a look whose package is no longer
+    /// in the yard (refunded, dismantled) is dropped. Once per load: the leading role's build component is the only one.
+    /// </summary>
+    public void AfterLoad(BuildComponent build, Il2CppSystem.Collections.Generic.Dictionary<long, long>? map)
+    {
+        if (!_isLoadPending) return;
+
+        _isLoadPending = false;
+
+        try
+        {
+            var counters = Counters();
+
+            if (counters == null || map == null) return;
+
+            var looks = Contents(counters).Looks;
+
+            if (looks.Count == 0) return;
+
+            var moved = PackageLooks.AfterLoad(looks, NewIds(map, looks.Keys), YardIds(build));
+
+            foreach (var id in looks.Keys) counters.Remove(PackageLooks.Key(id));
+            foreach (var (id, skin) in moved) counters[PackageLooks.Key(id)] = skin;
+
+            _log($"{moved.Count} kept looks moved to their packages' new ids, {looks.Count - moved.Count} dropped");
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("move the kept looks to the new package ids", ex);
+        }
+    }
+
+    private static Dictionary<long, long> NewIds(Il2CppSystem.Collections.Generic.Dictionary<long, long> map, IEnumerable<long> oldIds)
+    {
+        var newIds = new Dictionary<long, long>();
+
+        foreach (var oldId in oldIds)
+        {
+            if (map.TryGetValue(oldId, out var newId)) newIds[oldId] = newId;
+        }
+
+        return newIds;
+    }
+
+    private static HashSet<long> YardIds(BuildComponent build)
+    {
+        var yard = new HashSet<long>();
+        var points = build._PackagePointMap_k__BackingField;
+
+        if (points == null) return yard;
+
+        foreach (var point in points) yard.Add(point.Key);
+
+        return yard;
+    }
+
+    /// <summary>
+    /// Before the game installs a package (AE_InstallBagFurniture.Run): notes where each package with a kept look would
+    /// go and as what, since the package is gone once the piece stands.
+    /// </summary>
+    public void BeforeInstall()
+    {
+        _installing.Clear();
+
+        try
+        {
+            var counters = Counters();
+            var world = GameSingleton.Existing<BattleLogicWorld>();
+            var agents = world?._AgentManager;
+            var plans = world?._InstallPlanManager;
+
+            if (counters == null || agents == null || plans == null) return;
+
+            foreach (var (id, skin) in Contents(counters).Looks)
+            {
+                var bag = agents.GetAgent(id)?.TryCast<BagFurniture>();
+
+                if (bag != null) _installing.Add(new Installing(id, bag._FurnitureConfigId_k__BackingField, plans.GetInstallTargetNode(id) ?? "", skin));
+            }
+        }
+        catch (Exception ex)
+        {
+            _installing.Clear();
+            ReportOnce("note the looks of the packages being installed", ex);
+        }
+    }
+
+    /// <summary>
+    /// After the install: the package that is gone now stands on its spot as a new piece, and gets its look back the way
+    /// the game's look picker gives one (Furniture.SetSkinId, only with a look the player still has for that piece).
+    /// </summary>
+    public void AfterInstall()
+    {
+        if (_installing.Count == 0) return;
+
+        try
+        {
+            var counters = Counters();
+            var world = GameSingleton.Existing<BattleLogicWorld>();
+            var agents = world?._AgentManager;
+
+            if (counters == null || agents == null || world == null) return;
+
+            foreach (var installed in _installing)
+            {
+                if (agents.GetAgent(installed.BagId) != null) continue;
+
+                counters.Remove(PackageLooks.Key(installed.BagId));
+                GiveLook(world, agents, installed);
+            }
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("give an installed piece its look back", ex);
+        }
+        finally
+        {
+            _installing.Clear();
+        }
+    }
+
+    private void GiveLook(BattleLogicWorld world, AgentManager agents, Installing installed)
+    {
+        var piece = InstalledOn(agents, installed.Node, installed.ConfigId);
+        var owned = world._FurnitureSkinManager?.GetAvailableSkins(installed.ConfigId);
+
+        if (piece == null)
+        {
+            _log($"package {installed.BagId} was installed, but its piece was not found on {installed.Node} to give its look back");
+
+            return;
+        }
+
+        if (owned == null || !owned.Contains(installed.Skin))
+        {
+            _log($"piece {piece.InstanceId} stands without its look {installed.Skin}: the player no longer has that look for furniture {installed.ConfigId}");
+
+            return;
+        }
+
+        piece.SetSkinId(installed.Skin, false);
+        _log($"package {installed.BagId} stands as piece {piece.InstanceId} with its look {installed.Skin} back");
+    }
+
+    /// <summary>The newest piece of that furniture on that spot: AE_InstallBagFurniture.Run names the spot after the install node.</summary>
+    private static Furniture? InstalledOn(AgentManager agents, string node, int configId)
+    {
+        Furniture? newest = null;
+        var all = agents.GetAllFurnitures();
+
+        if (all == null || node.Length == 0) return null;
+
+        foreach (var furniture in all)
+        {
+            if (furniture == null || furniture.AgentConfigId != configId) continue;
+            if (AgentTools.GetAgentComponent<SlotComponent>(furniture)?._SlotName_k__BackingField != node) continue;
+            if (newest == null || furniture.InstanceId > newest.InstanceId) newest = furniture;
+        }
+
+        return newest;
     }
 
     /// <summary>
@@ -665,7 +906,7 @@ internal sealed class GameBank : IBankGame
 
         var contents = Contents(counters);
         var scope = (config.Pointer, GameLanguage.IsChinese(), Icons() != null);
-        var home = ReadHome(config, agents, build, scope);
+        var home = ReadHome(config, agents, build, scope, contents.Looks);
         var banked = new List<BankedPackage>(contents.Entries.Count);
 
         foreach (var entry in contents.Entries)
@@ -716,7 +957,7 @@ internal sealed class GameBank : IBankGame
         var info = Info(config, scope, configId);
         var isStory = StoryFurniture(config).Contains(configId) || furniture._IsGuidanceFurniture_k__BackingField || furniture.IsSoleMainEventAnchor(configId);
 
-        return new PlacedPiece(id, configId, info.Name, info.Size, furniture._DyeSlot_k__BackingField, HoldsItems(furniture, row), BlockOf(furniture), isStory, IsInLayout(), RefundPaid(row), LossOf(furniture));
+        return new PlacedPiece(id, configId, info.Name, info.Size, furniture._DyeSlot_k__BackingField, HoldsItems(furniture, row), BlockOf(furniture), isStory, IsInLayout(), RefundPaid(row), LossOf(furniture), ManureOf(furniture), furniture.SkinId);
     }
 
     /// <summary>
@@ -820,7 +1061,7 @@ internal sealed class GameBank : IBankGame
     };
 
     /// <summary>Only the yard's numbered spots: the car's spot and the boxes by the doors are left alone.</summary>
-    private List<HomePackage> ReadHome(ConfigManager config, AgentManager agents, BuildComponent build, (IntPtr, bool, bool) scope)
+    private List<HomePackage> ReadHome(ConfigManager config, AgentManager agents, BuildComponent build, (IntPtr, bool, bool) scope, IReadOnlyDictionary<long, int> looks)
     {
         var home = new List<HomePackage>();
         var points = build._PackagePointMap_k__BackingField;
@@ -848,7 +1089,8 @@ internal sealed class GameBank : IBankGame
                 isPurchased,
                 isPurchased ? build.GetPurchasePaid(id) : BuildComponent.PAID_UNKNOWN,
                 isPurchased ? sources![id] : 0,
-                bag._DyeSlot_k__BackingField));
+                bag._DyeSlot_k__BackingField,
+                looks.GetValueOrDefault(id)));
         }
 
         return home;
@@ -1090,6 +1332,9 @@ internal sealed class GameBank : IBankGame
     }
 
     private readonly record struct HomeSpot(long Id, BagFurniture Bag, int ConfigId);
+
+    /// <summary>A package with a kept look, as it was just before an install: where it would go, as what, and the look.</summary>
+    private readonly record struct Installing(long BagId, int ConfigId, string Node, int Skin);
 
     private sealed record FurnitureInfo(string Name, string? Icon, PackageSize? Size);
 }

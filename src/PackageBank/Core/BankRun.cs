@@ -37,6 +37,9 @@ public abstract record BankOutcome
     /// <summary>Taking the piece down would throw away what it keeps (Loss): Pack up refuses it.</summary>
     public sealed record WouldLose(string Name, PieceLoss Loss) : BankOutcome;
 
+    /// <summary>The player's inventory had no room for all the manure in the piece, so it stays put.</summary>
+    public sealed record ManureLeft(string Name) : BankOutcome;
+
     /// <summary>No free yard spot, and the bank cannot take the piece either.</summary>
     public sealed record NoRoom(string Name) : BankOutcome;
 
@@ -147,7 +150,7 @@ public static class BankRun
         if (refusal is not null) return refusal;
 
         var slot = BankCounters.NextSlot(bank.Banked.Select(banked => banked.Entry.Slot));
-        var entry = new BankEntry(slot, package.ConfigId, package.Dye, package.Paid, package.Source, package.IsPurchased);
+        var entry = new BankEntry(slot, package.ConfigId, package.Dye, package.Paid, package.Source, package.IsPurchased, package.Skin);
 
         return game.Store(package, entry, shopIndex) ? new BankOutcome.Stored(package.Name) : new BankOutcome.Failed();
     }

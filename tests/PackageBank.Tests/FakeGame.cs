@@ -29,6 +29,12 @@ internal sealed class FakeGame : IBankGame
     /// <summary>The game refusing to take a placed piece down.</summary>
     public bool IsPackUpBroken { get; set; }
 
+    /// <summary>How much more manure the player's inventory has room for.</summary>
+    public int ManureRoom { get; set; } = 1000;
+
+    /// <summary>The manure moved into the player's inventory.</summary>
+    public int ManureInInventory { get; private set; }
+
     /// <summary>Web icon paths, as the plugin finds them under the WebUI folder; furniture not listed has none.</summary>
     public Dictionary<int, string> Icons { get; } = new();
 
@@ -61,6 +67,7 @@ internal sealed class FakeGame : IBankGame
         [Lamp] = PackageSize.Small,
         [Recorder] = PackageSize.Story,
         [Sandbags] = PackageSize.Defense,
+        [Coop] = PackageSize.Large,
     };
 
     public const int Bed = 30;
@@ -69,13 +76,17 @@ internal sealed class FakeGame : IBankGame
     public const int Recorder = 90;
     public const int Barricade = 50;
     public const int Sandbags = 36001;
+    public const int Coop = 42008;
+
+    /// <summary>A look, such as a Christmas one.</summary>
+    public const int Christmas = 900101;
 
     /// <summary>The shop the packages in these tests were bought from.</summary>
     public const long ShopId = 0x1_0000_0002L;
 
-    public HomePackage Add(int configId, int paid = 100, bool isPurchased = true, bool isBusy = false, int dye = 0)
+    public HomePackage Add(int configId, int paid = 100, bool isPurchased = true, bool isBusy = false, int dye = 0, int skin = 0)
     {
-        var package = new HomePackage(_nextId++, configId, NameOf(configId), null, SizeOf(configId), isBusy, isPurchased, isPurchased ? paid : -1, isPurchased ? ShopId : 0, dye);
+        var package = new HomePackage(_nextId++, configId, NameOf(configId), null, SizeOf(configId), isBusy, isPurchased, isPurchased ? paid : -1, isPurchased ? ShopId : 0, dye, skin);
 
         Home.Add(package);
 
@@ -83,9 +94,9 @@ internal sealed class FakeGame : IBankGame
     }
 
     /// <summary>A placed piece of furniture with the click menu open on it.</summary>
-    public PlacedPiece OpenMenuOnPiece(int configId, int dye = 0, bool holdsItems = false, string? block = null, bool isStory = false, bool isInLayout = false, int paid = PackRun.PaidUnknown, PieceLoss? loss = null)
+    public PlacedPiece OpenMenuOnPiece(int configId, int dye = 0, bool holdsItems = false, string? block = null, bool isStory = false, bool isInLayout = false, int paid = PackRun.PaidUnknown, PieceLoss? loss = null, int manure = 0, int skin = 0)
     {
-        var piece = new PlacedPiece(_nextId++, configId, NameOf(configId), SizeOf(configId), dye, holdsItems, block, isStory, isInLayout, paid, loss);
+        var piece = new PlacedPiece(_nextId++, configId, NameOf(configId), SizeOf(configId), dye, holdsItems, block, isStory, isInLayout, paid, loss, manure, skin);
 
         Piece = piece;
         Menu = piece.Id;
@@ -153,7 +164,7 @@ internal sealed class FakeGame : IBankGame
 
     public long TakeOut(BankEntry entry)
     {
-        var package = new HomePackage(_nextId++, entry.ConfigId, NameOf(entry.ConfigId), null, SizeOf(entry.ConfigId), false, entry.IsPurchased, entry.Paid, entry.Source, entry.Dye);
+        var package = new HomePackage(_nextId++, entry.ConfigId, NameOf(entry.ConfigId), null, SizeOf(entry.ConfigId), false, entry.IsPurchased, entry.Paid, entry.Source, entry.Dye, entry.Skin);
 
         Home.Add(package);
         FreeSpots--;
@@ -167,7 +178,7 @@ internal sealed class FakeGame : IBankGame
     {
         if (IsPackUpBroken) return false;
 
-        Home.Add(new HomePackage(_nextId++, piece.ConfigId, NameOf(piece.ConfigId), null, SizeOf(piece.ConfigId), false, true, piece.Paid, 0, piece.Dye));
+        Home.Add(new HomePackage(_nextId++, piece.ConfigId, NameOf(piece.ConfigId), null, SizeOf(piece.ConfigId), false, true, piece.Paid, 0, piece.Dye, piece.Skin));
         FreeSpots--;
         TakeDown(piece);
 
@@ -183,6 +194,18 @@ internal sealed class FakeGame : IBankGame
         TakeDown(piece);
 
         return true;
+    }
+
+    /// <summary>As the coop's Clean All button: one at a time until the inventory is full, and what did not fit stays in the piece.</summary>
+    public bool GiveBackManure(PlacedPiece piece)
+    {
+        var moved = Math.Min(piece.Manure, ManureRoom);
+
+        ManureRoom -= moved;
+        ManureInInventory += moved;
+        Piece = piece with { Manure = piece.Manure - moved };
+
+        return moved == piece.Manure;
     }
 
     /// <summary>The piece is gone, and the game shuts the click menu that was on it.</summary>
@@ -203,6 +226,7 @@ internal sealed class FakeGame : IBankGame
         Recorder => "Recorder",
         Barricade => "Barricade",
         Sandbags => "Sandbags",
+        Coop => "Coop",
         _ => "Package " + configId,
     };
 }

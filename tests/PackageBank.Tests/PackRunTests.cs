@@ -195,4 +195,73 @@ public class PackRunTests
         Assert.Equal(new BankOutcome.Failed(), PackRun.PackMenu(game, Defaults));
         Assert.Empty(game.Home);
     }
+
+    // Taking a coop down throws its manure away (the game's demolish keeps only upgrade items), while the coop's Clean
+    // button moves it into the player's inventory. Pack up does the same before the coop comes down.
+    [Fact]
+    public void Packing_up_a_coop_moves_its_manure_into_the_players_inventory()
+    {
+        var game = new FakeGame();
+        game.OpenMenuOnPiece(Coop, manure: 6);
+
+        var outcome = PackRun.PackMenu(game, Defaults);
+
+        Assert.Equal(new BankOutcome.PackedUp("Coop", IsIntoBank: false, IsStory: false), outcome);
+        Assert.Equal(6, game.ManureInInventory);
+        Assert.Single(game.TakenDown);
+    }
+
+    [Fact]
+    public void With_no_room_in_the_inventory_for_all_the_manure_the_coop_stays_put_and_nothing_is_lost()
+    {
+        var game = new FakeGame { ManureRoom = 2 };
+        game.OpenMenuOnPiece(Coop, manure: 6);
+
+        var outcome = PackRun.PackMenu(game, Defaults);
+
+        Assert.Equal(new BankOutcome.ManureLeft("Coop"), outcome);
+        Assert.Equal(2, game.ManureInInventory);
+        Assert.Equal(4, game.Piece?.Manure);
+        Assert.Empty(game.TakenDown);
+        Assert.Empty(game.Home);
+        Assert.Empty(BankOf(game).Banked);
+    }
+
+    [Fact]
+    public void A_coop_that_is_refused_for_something_else_keeps_its_manure()
+    {
+        var game = new FakeGame();
+        game.OpenMenuOnPiece(Coop, manure: 6, loss: PieceLoss.Animals);
+
+        PackRun.PackMenu(game, Defaults);
+
+        Assert.Equal(0, game.ManureInInventory);
+        Assert.Empty(game.TakenDown);
+    }
+
+    [Fact]
+    public void A_piece_with_a_look_keeps_it_through_the_yard_the_bank_and_back()
+    {
+        var game = new FakeGame();
+        game.OpenMenuOnPiece(Bed, skin: Christmas);
+
+        PackRun.PackMenu(game, Defaults);
+        BankRun.Store(game, Defaults, Assert.Single(game.Home).Id);
+        var banked = Assert.Single(BankOf(game).Banked).Entry;
+        BankRun.TakeOut(game, banked.Slot);
+
+        Assert.Equal(Christmas, banked.Skin);
+        Assert.Equal(Christmas, Assert.Single(game.Home).Skin);
+    }
+
+    [Fact]
+    public void With_no_free_yard_spot_a_piece_with_a_look_goes_into_the_bank_with_it()
+    {
+        var game = new FakeGame { FreeSpots = 0 };
+        game.OpenMenuOnPiece(Table, skin: Christmas);
+
+        PackRun.PackMenu(game, Defaults);
+
+        Assert.Equal(Christmas, Assert.Single(BankOf(game).Banked).Entry.Skin);
+    }
 }

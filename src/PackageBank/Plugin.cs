@@ -81,6 +81,7 @@ public sealed class Plugin : BasePlugin
             spots.BeforeLoad();
         });
         PieceRemoved.Apply(hooks, spots.Changed);
+        PackageLookHooks.Apply(hooks, bank.BeforeInstall, bank.AfterInstall, bank.AfterLoad);
         LayoutScreen.Apply(hooks);
         LiveSettings.Watch(() =>
         {

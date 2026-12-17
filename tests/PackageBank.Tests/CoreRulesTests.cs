@@ -60,7 +60,80 @@ public class BankCountersTests
         Assert.Equal(6, BankCounters.NextSlot(new[] { 5, 2 }));
     }
 
+    [Fact]
+    public void An_entrys_look_reads_back()
+    {
+        var entry = new BankEntry(3, 30, 0, 450, 0, IsPurchased: true, Skin: 900101);
+
+        Assert.Equal(entry, Assert.Single(BankCounters.Read(Pairs(BankCounters.Write(entry))).Entries));
+    }
+
+    [Fact]
+    public void An_entry_banked_before_looks_were_kept_has_none()
+    {
+        var read = BankCounters.Read(new Dictionary<string, int> { ["PkgBank_2_cfg"] = 30, ["PkgBank_2_dye"] = 1 });
+
+        Assert.Equal(0, Assert.Single(read.Entries).Skin);
+    }
+
+    [Fact]
+    public void A_yard_packages_look_is_read_by_package_id_and_is_no_bank_entry()
+    {
+        var counters = new Dictionary<string, int>
+        {
+            [PackageLooks.Key(0x1_0000_0101L)] = 900101,
+            [PackageLooks.Key(0x1_0000_0102L)] = 0,
+            ["PkgBank_Look_x"] = 5,
+        };
+
+        var read = BankCounters.Read(counters);
+
+        Assert.Empty(read.Entries);
+        Assert.Equal(new[] { (0x1_0000_0101L, 900101) }, PackageLooksTests.Sorted(read.Looks));
+    }
+
     private static IEnumerable<KeyValuePair<string, int>> Pairs(IEnumerable<(string Key, int Value)> pairs) => pairs.Select(pair => new KeyValuePair<string, int>(pair.Key, pair.Value));
+}
+
+/// <summary>
+/// After a load the game gives every package a new id. A look has to follow its package there, as the game's list
+/// of yard packages does, or it would end up on the wrong package.
+/// </summary>
+public class PackageLooksTests
+{
+    [Fact]
+    public void After_a_load_a_look_follows_its_package_to_the_new_id()
+    {
+        var looks = new Dictionary<long, int> { [11] = 1, [12] = 2 };
+        var map = new Dictionary<long, long> { [11] = 51, [12] = 52, [13] = 53 };
+
+        var moved = PackageLooks.AfterLoad(looks, map, yard: new HashSet<long> { 51, 52, 53 });
+
+        Assert.Equal(new[] { (51L, 1), (52L, 2) }, Sorted(moved));
+    }
+
+    [Fact]
+    public void A_package_the_load_did_not_make_again_keeps_its_look_while_the_yard_still_lists_it()
+    {
+        var looks = new Dictionary<long, int> { [11] = 1 };
+
+        var moved = PackageLooks.AfterLoad(looks, new Dictionary<long, long> { [40] = 90 }, yard: new HashSet<long> { 11 });
+
+        Assert.Equal(new[] { (11L, 1) }, Sorted(moved));
+    }
+
+    [Fact]
+    public void A_look_whose_package_left_the_yard_is_dropped()
+    {
+        var looks = new Dictionary<long, int> { [11] = 1, [12] = 2 };
+        var map = new Dictionary<long, long> { [11] = 51, [12] = 52 };
+
+        var moved = PackageLooks.AfterLoad(looks, map, yard: new HashSet<long> { 51 });
+
+        Assert.Equal(new[] { (51L, 1) }, Sorted(moved));
+    }
+
+    internal static (long Id, int Look)[] Sorted(IReadOnlyDictionary<long, int> looks) => looks.OrderBy(pair => pair.Key).Select(pair => (pair.Key, pair.Value)).ToArray();
 }
 
 public class PackageSizesTests
@@ -195,6 +268,13 @@ public class TextsTests
     {
         Assert.Equal("The bank is full for large packages (4 of 4).", OutcomeMessage.Describe(new BankOutcome.Full(PackageSize.Large, 4), isChinese: false));
         Assert.Equal("仓库的大型包裹已存满（4/4）。", OutcomeMessage.Describe(new BankOutcome.Full(PackageSize.Large, 4), isChinese: true));
+    }
+
+    [Fact]
+    public void Manure_left_in_a_coop_says_why_it_stays_put()
+    {
+        Assert.Equal("Your inventory has no room for all the Basic Fertilizer from the manure in Coop, so it stays put. Make room and pack it up again.", OutcomeMessage.Describe(new BankOutcome.ManureLeft("Coop"), isChinese: false));
+        Assert.Equal("背包放不下Coop里的粪肥清理出的全部基础肥料，所以它留在原地。请腾出空间后再打包。", OutcomeMessage.Describe(new BankOutcome.ManureLeft("Coop"), isChinese: true));
     }
 
     private static string Placeholders(string text) => string.Join(",", System.Text.RegularExpressions.Regex.Matches(text, @"\{\d\}").Select(match => match.Value).Distinct().OrderBy(value => value));

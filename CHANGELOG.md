@@ -5,6 +5,8 @@
 - Made for Survival Log 1.2.24330.
 - Fixed: the extra-large poultry coop and beast cage couldn't go in the bank. They go on the large shelf now.
 - Pack up now refuses a coop, cage, rat box or fish pond that still has animals, eggs or upgrades in it, since the game throws those away. It also refuses your dog's only doghouse, since losing it costs the dog Mood and Intimacy. The click menu entry says why.
+- Pack up now moves a coop or cage's manure into your inventory as Basic Fertilizer first, the same as its Clean All button. Before, the manure was thrown away. If your inventory runs out of room, the piece stays put and a message says to make room.
+- A packed-up piece now keeps its appearance, such as a Christmas one. It stays with the package in the yard and in the bank, and the piece gets it back when you install it.
 
 ## 0.8.5
 

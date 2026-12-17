@@ -22,7 +22,8 @@ public enum PieceLoss
 /// Pack up never throws anything away. Taking a piece down drops its ammo and fuel next to it and gives its mods back,
 /// but the animals in a coop, cage or fish pond and the upgrades built onto it are gone (HusbandryComponent.OnDestroy
 /// keeps nothing), and taking away the dog's last doghouse costs the dog Mood and Intimacy
-/// (PetManager.OnDogHouseRemoved). Pack up refuses those pieces instead.
+/// (PetManager.OnDogHouseRemoved). Pack up refuses those pieces instead. The manure is gone too, but that one can be
+/// kept: Pack up moves it into the player's inventory first (PackRun).
 /// </summary>
 public static class PieceLosses
 {

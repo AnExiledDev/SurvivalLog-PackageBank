@@ -374,6 +374,8 @@ public class BankFeedTests
         public bool PackUp(PlacedPiece piece) => Inner.PackUp(piece);
 
         public bool PackUpIntoBank(PlacedPiece piece, BankEntry entry) => Inner.PackUpIntoBank(piece, entry);
+
+        public bool GiveBackManure(PlacedPiece piece) => Inner.GiveBackManure(piece);
     }
 
     /// <summary>A page that is not there yet: its calls do not land until IsDeaf is off.</summary>

@@ -44,11 +44,16 @@ public static class PackRun
     /// <summary>With no free yard spot, a piece Pack up takes goes into the bank.</summary>
     public static bool GoesToBank(Bank bank) => bank.FreeSpots <= 0;
 
+    /// <summary>
+    /// Taking a coop or cage down throws its manure away, so it goes into the player's inventory first, and only once
+    /// nothing else stops the pack up. With the inventory full, what fit stays there and the piece stays put.
+    /// </summary>
     private static BankOutcome PackFound(IBankGame game, BankLimits limits, Bank bank, PlacedPiece piece)
     {
         var refusal = Refusal(bank, limits, piece);
 
         if (refusal is not null) return refusal;
+        if (piece.Manure > 0 && !game.GiveBackManure(piece)) return new BankOutcome.ManureLeft(piece.Name);
 
         var isIntoBank = GoesToBank(bank);
         var isDone = isIntoBank ? game.PackUpIntoBank(piece, EntryFor(bank, piece)) : game.PackUp(piece);
@@ -56,11 +61,11 @@ public static class PackRun
         return isDone ? new BankOutcome.PackedUp(piece.Name, isIntoBank, piece.IsStory, piece.IsInLayout && !isIntoBank) : new BankOutcome.Failed();
     }
 
-    /// <summary>Refundable at the piece's refund price (PackageModels.RefundPaid), and no shop restocks it.</summary>
+    /// <summary>Refundable at the piece's refund price (PackageModels.RefundPaid), no shop restocks it, and it keeps the piece's look.</summary>
     private static BankEntry EntryFor(Bank bank, PlacedPiece piece)
     {
         var slot = BankCounters.NextSlot(bank.Banked.Select(banked => banked.Entry.Slot));
 
-        return new BankEntry(slot, piece.ConfigId, piece.Dye, Paid: piece.Paid, Source: 0, IsPurchased: true);
+        return new BankEntry(slot, piece.ConfigId, piece.Dye, Paid: piece.Paid, Source: 0, IsPurchased: true, Skin: piece.Skin);
     }
 }

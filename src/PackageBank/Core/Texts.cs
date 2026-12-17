@@ -30,6 +30,7 @@ public static class Texts
     public static readonly Phrase LosesAnimals = new("Take the animals and eggs out of {0} first: packing it up would lose them.", "请先取出{0}里的动物和蛋：打包会让它们消失。");
     public static readonly Phrase LosesUpgrades = new("{0} can't be packed up: its upgrades would be lost.", "{0}无法打包：它的升级会丢失。");
     public static readonly Phrase LosesDogHome = new("{0} is your dog's only doghouse: packing it up would lower the dog's Mood and Intimacy. Place another doghouse first.", "{0}是狗唯一的狗屋：打包会让狗心情变差，亲密下降。请先再放一个狗屋。");
+    public static readonly Phrase ManureLeft = new("Your inventory has no room for all the Basic Fertilizer from the manure in {0}, so it stays put. Make room and pack it up again.", "背包放不下{0}里的粪肥清理出的全部基础肥料，所以它留在原地。请腾出空间后再打包。");
     public static readonly Phrase NoRoom = new("No free package spot in the yard, and no room in the bank for {0}.", "屋外空地上没有空的包裹位置，仓库也放不下{0}。");
     public static readonly Phrase PackedUp = new("{0} packed up. Its package is in the yard.", "{0}已打包，包裹在屋外空地上。");
     public static readonly Phrase PackedUpIntoBank = new("{0} packed up into the bank: the yard had no free package spot.", "{0}已打包存入仓库：屋外空地上没有空的包裹位置。");
@@ -103,7 +104,7 @@ public static class Texts
 
     private static List<Phrase> Collect()
     {
-        var all = new List<Phrase> { NoGame, NotHome, Gone, NotBankable, Busy, Full, Stored, NoSpot, TakenOut, HoldsItems, Blocked, LosesAnimals, LosesUpgrades, LosesDogHome, NoRoom, PackedUp, PackedUpIntoBank, LayoutNote, StoryNote, Failed, Large, Medium, Small, Story, Defense };
+        var all = new List<Phrase> { NoGame, NotHome, Gone, NotBankable, Busy, Full, Stored, NoSpot, TakenOut, HoldsItems, Blocked, LosesAnimals, LosesUpgrades, LosesDogHome, ManureLeft, NoRoom, PackedUp, PackedUpIntoBank, LayoutNote, StoryNote, Failed, Large, Medium, Small, Story, Defense };
 
         all.AddRange(Page.Select(word => word.Phrase));
 
@@ -128,6 +129,7 @@ public static class OutcomeMessage
         BankOutcome.HoldsItems holds => Texts.HoldsItems.Say(isChinese, holds.Name),
         BankOutcome.Blocked blocked => Texts.Blocked.Say(isChinese, blocked.Name, blocked.Reason),
         BankOutcome.WouldLose lose => LossLine(lose.Loss).Say(isChinese, lose.Name),
+        BankOutcome.ManureLeft manure => Texts.ManureLeft.Say(isChinese, manure.Name),
         BankOutcome.NoRoom noRoom => Texts.NoRoom.Say(isChinese, noRoom.Name),
         BankOutcome.PackedUp packed => PackedUp(packed, isChinese),
         BankOutcome.Failed => Texts.Failed.Pick(isChinese),

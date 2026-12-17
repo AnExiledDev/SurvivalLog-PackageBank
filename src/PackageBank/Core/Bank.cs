@@ -4,9 +4,10 @@ namespace PackageBank.Core;
 
 /// <summary>
 /// A package on one of the home's yard spots. Size is null when it cannot be banked; IsBusy when the player is
-/// carrying or installing it. Paid is -1 when it was not bought or the game did not record the price.
+/// carrying or installing it. Paid is -1 when it was not bought or the game did not record the price. Skin is the look
+/// the piece gets when it is installed (PackageLooks), 0 for none.
 /// </summary>
-public sealed record HomePackage(long Id, int ConfigId, string Name, string? Icon, PackageSize? Size, bool IsBusy, bool IsPurchased, int Paid, long Source, int Dye);
+public sealed record HomePackage(long Id, int ConfigId, string Name, string? Icon, PackageSize? Size, bool IsBusy, bool IsPurchased, int Paid, long Source, int Dye, int Skin = 0);
 
 /// <summary>A package in the bank, with its name and icon read from the game.</summary>
 public sealed record BankedPackage(BankEntry Entry, string Name, string? Icon, PackageSize? Size);
@@ -19,9 +20,10 @@ public readonly record struct ShopRow(int Index, int ConfigId, int Paid);
 /// shelf its package goes on, null when the bank cannot take it. HoldsItems is a storage piece with something still in
 /// it. Block is the game's reason it cannot be taken down right now (in use, switched on, a plant growing), null
 /// when it can. IsStory is a piece the story uses. IsInLayout: the game's Layout screen is open, where a yard package cannot be clicked.
-/// Loss is what taking it down would throw away, null when nothing.
+/// Loss is what taking it down would throw away, null when nothing. Manure is what a coop or cage has on its floor and in
+/// its trough. Skin is its look (Furniture.SkinId), 0 for none.
 /// </summary>
-public sealed record PlacedPiece(long Id, int ConfigId, string Name, PackageSize? Size, int Dye, bool HoldsItems, string? Block, bool IsStory, bool IsInLayout = false, int Paid = PackRun.PaidUnknown, PieceLoss? Loss = null);
+public sealed record PlacedPiece(long Id, int ConfigId, string Name, PackageSize? Size, int Dye, bool HoldsItems, string? Block, bool IsStory, bool IsInLayout = false, int Paid = PackRun.PaidUnknown, PieceLoss? Loss = null, int Manure = 0, int Skin = 0);
 
 /// <summary>
 /// The bank and the home's packages, read in one go. FreeSpots is how many yard spots are empty. Shop is the build
@@ -79,4 +81,10 @@ public interface IBankGame
 
     /// <summary>Takes the placed piece down straight into the bank under this entry. False when it could not, with nothing changed.</summary>
     bool PackUpIntoBank(PlacedPiece piece, BankEntry entry);
+
+    /// <summary>
+    /// Moves the piece's manure into the player's inventory, as the coop's Clean All button does. True when none is left in
+    /// the piece; false when the inventory ran out of room first, with what fit already moved.
+    /// </summary>
+    bool GiveBackManure(PlacedPiece piece);
 }
