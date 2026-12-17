@@ -34,6 +34,7 @@ public static class PackRun
     {
         if (piece.HoldsItems) return new BankOutcome.HoldsItems(piece.Name);
         if (piece.Block is { } reason) return new BankOutcome.Blocked(piece.Name, reason);
+        if (piece.Loss is { } loss) return new BankOutcome.WouldLose(piece.Name, loss);
         if (bank.FreeSpots > 0) return null;
         if (piece.Size is not { } size || !BankRun.HasRoom(bank, limits, size)) return new BankOutcome.NoRoom(piece.Name);
 

@@ -78,6 +78,7 @@ public static class BankView
             null => "null",
             BankOutcome.HoldsItems => Str("holdsItems"),
             BankOutcome.Blocked => Str("blocked"),
+            BankOutcome.WouldLose lose => Str(PieceLosses.Key(lose.Loss)),
             _ => Str("noRoom"),
         };
 

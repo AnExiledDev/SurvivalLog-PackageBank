@@ -28,7 +28,8 @@ public static class PackageSizes
 
     /// <summary>
     /// The shelf a package goes on, from its furniture's slot type; null when it cannot be banked at all. Defenses are
-    /// all free, so they would pass for story items; they go on their own shelf first.
+    /// all free, so they would pass for story items; they go on their own shelf first. Slot type 11 is the extra large
+    /// poultry coop and beast cage, which come in the large box.
     /// </summary>
     public static PackageSize? Of(int slotType, bool isStory)
     {
@@ -39,7 +40,7 @@ public static class PackageSizes
         {
             0 or 1 or 4 or 6 => PackageSize.Small,
             2 or 9 => PackageSize.Medium,
-            3 or 7 or 8 => PackageSize.Large,
+            3 or 7 or 8 or 11 => PackageSize.Large,
             _ => null,
         };
     }

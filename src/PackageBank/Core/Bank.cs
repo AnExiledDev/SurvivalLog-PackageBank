@@ -19,8 +19,9 @@ public readonly record struct ShopRow(int Index, int ConfigId, int Paid);
 /// shelf its package goes on, null when the bank cannot take it. HoldsItems is a storage piece with something still in
 /// it. Block is the game's reason it cannot be taken down right now (in use, switched on, a plant growing), null
 /// when it can. IsStory is a piece the story uses. IsInLayout: the game's Layout screen is open, where a yard package cannot be clicked.
+/// Loss is what taking it down would throw away, null when nothing.
 /// </summary>
-public sealed record PlacedPiece(long Id, int ConfigId, string Name, PackageSize? Size, int Dye, bool HoldsItems, string? Block, bool IsStory, bool IsInLayout = false, int Paid = PackRun.PaidUnknown);
+public sealed record PlacedPiece(long Id, int ConfigId, string Name, PackageSize? Size, int Dye, bool HoldsItems, string? Block, bool IsStory, bool IsInLayout = false, int Paid = PackRun.PaidUnknown, PieceLoss? Loss = null);
 
 /// <summary>
 /// The bank and the home's packages, read in one go. FreeSpots is how many yard spots are empty. Shop is the build

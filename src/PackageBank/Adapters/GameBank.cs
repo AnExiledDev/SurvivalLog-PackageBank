@@ -19,6 +19,9 @@ internal sealed class GameBank : IBankGame
 {
     private const string TakeOutReason = "packagebank";
 
+    /// <summary>The pet species the doghouse penalty is for (Config_Pet: 1 is the cat, 2 the dog).</summary>
+    private const int DogSpecies = 2;
+
     private static readonly Comparison<HomeSpot> ById = (a, b) => a.Id.CompareTo(b.Id);
 
     private readonly Action<string> _log;
@@ -294,6 +297,7 @@ internal sealed class GameBank : IBankGame
 
         if (row != null && HoldsItems(furniture, row)) return "it still holds items";
         if (BlockOf(furniture) is { } block) return block.Length > 0 ? block : "the game will not take it down right now";
+        if (LossOf(furniture) is { } loss) return LossReason(loss);
 
         var piece = new PlacedPiece(id, configId, NameOf(config, configId), Size: null, furniture._DyeSlot_k__BackingField, HoldsItems: false, Block: null, IsStory: false, Paid: RefundPaid(row));
 
@@ -712,7 +716,7 @@ internal sealed class GameBank : IBankGame
         var info = Info(config, scope, configId);
         var isStory = StoryFurniture(config).Contains(configId) || furniture._IsGuidanceFurniture_k__BackingField || furniture.IsSoleMainEventAnchor(configId);
 
-        return new PlacedPiece(id, configId, info.Name, info.Size, furniture._DyeSlot_k__BackingField, HoldsItems(furniture, row), BlockOf(furniture), isStory, IsInLayout(), RefundPaid(row));
+        return new PlacedPiece(id, configId, info.Name, info.Size, furniture._DyeSlot_k__BackingField, HoldsItems(furniture, row), BlockOf(furniture), isStory, IsInLayout(), RefundPaid(row), LossOf(furniture));
     }
 
     /// <summary>
@@ -761,6 +765,59 @@ internal sealed class GameBank : IBankGame
 
         return AE_DisableFurniture.TryGetDemolishBlockTip(furniture, out var tip) ? GameNames.NonEmpty(tip) ?? "" : null;
     }
+
+    /// <summary>What taking the piece down would throw away, or null when nothing.</summary>
+    private static PieceLoss? LossOf(Furniture furniture) => PieceLosses.Of(KeptStateOf(furniture));
+
+    /// <summary>
+    /// A coop, cage or fish pond keeps its animals and upgrades on its HusbandryComponent, which the game drops when the
+    /// piece comes down. The doghouse part reads what PetManager.OnDogHouseRemoved checks before it costs the dog.
+    /// </summary>
+    private static KeptState KeptStateOf(Furniture furniture)
+    {
+        var husbandry = AgentTools.GetAgentComponent<HusbandryComponent>(furniture);
+        var pets = GameSingleton.Existing<BattleLogicWorld>()?._PetManager;
+        var pet = pets?.Save;
+
+        return new KeptState(
+            Live: husbandry == null ? 0 : (husbandry.GetAnimals()?.Count ?? 0) + (husbandry.GetEggs()?.Count ?? 0) + (husbandry.GetPending()?.Count ?? 0),
+            HasUpgrades: husbandry != null && HasUpgrades(husbandry),
+            IsCountedDogHouse: furniture.IsCountedDogHouse(),
+            DogHouses: pets?.GetInstalledDogHouseCount() ?? 0,
+            HasDog: pet != null && pet.Species == DogSpecies,
+            IsPenaltyOff: pets == null || pets.IsLocked || PetManager.IsPreDisasterChapter());
+    }
+
+    private static bool HasUpgrades(HusbandryComponent husbandry)
+    {
+        var tiers = new List<int>();
+        var handedIn = new List<int>();
+
+        if (husbandry.UpgradeTiers != null)
+        {
+            foreach (var tier in husbandry.UpgradeTiers.Values) tiers.Add(tier);
+        }
+
+        if (husbandry.UpgradeGot != null)
+        {
+            foreach (var materials in husbandry.UpgradeGot.Values)
+            {
+                if (materials == null) continue;
+
+                foreach (var count in materials.Values) handedIn.Add(count);
+            }
+        }
+
+        return PieceLosses.HasUpgrades(tiers, husbandry.UpgradeBuilding, handedIn, husbandry.Lamps);
+    }
+
+    /// <summary>For the Uninstall prep log.</summary>
+    private static string LossReason(PieceLoss loss) => loss switch
+    {
+        PieceLoss.Animals => "it has animals or eggs in it",
+        PieceLoss.Upgrades => "its upgrades would be lost",
+        _ => "it is the dog's only doghouse",
+    };
 
     /// <summary>Only the yard's numbered spots: the car's spot and the boxes by the doors are left alone.</summary>
     private List<HomePackage> ReadHome(ConfigManager config, AgentManager agents, BuildComponent build, (IntPtr, bool, bool) scope)

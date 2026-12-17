@@ -35,6 +35,8 @@
     emptyBank: 'The bank is empty.', emptyBankHint: 'Press Bank on a package in the yard to store it here.',
     emptyShelf: 'Nothing from the {0} shelf here.', showing: 'Showing {0} only', showAll: 'Show all',
     escClose: 'Esc to close', packUp: 'Pack up', holdsItems: 'Empty it first: it still holds items',
+    losesAnimals: 'Take the animals and eggs out first', losesUpgrades: 'Its upgrades would be lost',
+    losesDogHome: "Your dog's only doghouse: place another one first",
     noRoom: 'No free package spot, and no room in the bank',
     packToBank: 'Goes into the bank: the yard has no free package spot',
     storyWarn: 'The story uses this. Install it again if the story gets stuck.'

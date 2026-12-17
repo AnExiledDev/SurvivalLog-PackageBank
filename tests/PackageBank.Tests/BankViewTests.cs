@@ -167,6 +167,18 @@ public class BankViewTests
     }
 
     [Fact]
+    public void A_pack_up_entry_on_a_piece_that_would_lose_something_says_what_and_never_offers_the_bank()
+    {
+        var game = new FakeGame { FreeSpots = 0 };
+
+        game.OpenMenuOnPiece(Bed, loss: PieceLoss.DogHome);
+        var pack = View(game).GetProperty("pack");
+
+        Assert.Equal("losesDogHome", pack.GetProperty("why").GetString());
+        Assert.False(pack.GetProperty("intoBank").GetBoolean());
+    }
+
+    [Fact]
     public void A_pack_up_entry_says_when_the_package_would_go_into_the_bank_and_when_the_piece_is_a_story_piece()
     {
         var game = new FakeGame { FreeSpots = 0 };

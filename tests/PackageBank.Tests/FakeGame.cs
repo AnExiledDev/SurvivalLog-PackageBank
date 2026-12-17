@@ -83,9 +83,9 @@ internal sealed class FakeGame : IBankGame
     }
 
     /// <summary>A placed piece of furniture with the click menu open on it.</summary>
-    public PlacedPiece OpenMenuOnPiece(int configId, int dye = 0, bool holdsItems = false, string? block = null, bool isStory = false, bool isInLayout = false, int paid = PackRun.PaidUnknown)
+    public PlacedPiece OpenMenuOnPiece(int configId, int dye = 0, bool holdsItems = false, string? block = null, bool isStory = false, bool isInLayout = false, int paid = PackRun.PaidUnknown, PieceLoss? loss = null)
     {
-        var piece = new PlacedPiece(_nextId++, configId, NameOf(configId), SizeOf(configId), dye, holdsItems, block, isStory, isInLayout, paid);
+        var piece = new PlacedPiece(_nextId++, configId, NameOf(configId), SizeOf(configId), dye, holdsItems, block, isStory, isInLayout, paid, loss);
 
         Piece = piece;
         Menu = piece.Id;

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.6
+
+- Made for Survival Log 1.2.24330.
+- Fixed: the extra-large poultry coop and beast cage couldn't go in the bank. They go on the large shelf now.
+- Pack up now refuses a coop, cage, rat box or fish pond that still has animals, eggs or upgrades in it, since the game throws those away. It also refuses your dog's only doghouse, since losing it costs the dog Mood and Intimacy. The click menu entry says why.
+
 ## 0.8.5
 
 - Made for Survival Log 1.2.24311.

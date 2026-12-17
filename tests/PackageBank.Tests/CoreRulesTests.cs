@@ -75,6 +75,7 @@ public class PackageSizesTests
     [InlineData(3, PackageSize.Large)]
     [InlineData(7, PackageSize.Large)]
     [InlineData(8, PackageSize.Large)]
+    [InlineData(11, PackageSize.Large)]
     public void Each_slot_type_has_its_shelf(int slotType, PackageSize size)
     {
         Assert.Equal(size, PackageSizes.Of(slotType, isStory: false));

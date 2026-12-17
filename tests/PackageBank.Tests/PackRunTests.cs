@@ -69,6 +69,22 @@ public class PackRunTests
         Assert.Empty(game.Home);
     }
 
+    [Theory]
+    [InlineData(3)]
+    [InlineData(0)]
+    public void A_piece_that_would_lose_what_it_keeps_is_refused_even_with_room_in_the_bank_and_stays_where_it_is(int freeSpots)
+    {
+        var game = new FakeGame { FreeSpots = freeSpots };
+        game.OpenMenuOnPiece(Bed, loss: PieceLoss.Animals);
+
+        var outcome = PackRun.PackMenu(game, Defaults);
+
+        Assert.Equal(new BankOutcome.WouldLose("Bed", PieceLoss.Animals), outcome);
+        Assert.Empty(game.TakenDown);
+        Assert.Empty(game.Home);
+        Assert.Empty(BankOf(game).Banked);
+    }
+
     [Fact]
     public void A_piece_the_game_will_not_take_down_is_refused_with_the_games_own_reason()
     {

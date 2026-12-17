@@ -526,6 +526,20 @@ public class PageScriptTests
     }
 
     [Fact]
+    public void A_pack_up_entry_on_a_coop_with_animals_is_locked_with_what_would_be_lost_and_sends_nothing()
+    {
+        var game = new FakeGame();
+        game.OpenMenuOnPiece(Bed, loss: PieceLoss.Animals);
+        var page = InPieceMenu(game);
+
+        page.Click("menuPack()");
+
+        Assert.True(page.Is("menuPack().classList.contains('locked')"));
+        Assert.Contains("Take the animals and eggs out first", page.Text("menuPack().textContent"));
+        Assert.Empty(page.Sent);
+    }
+
+    [Fact]
     public void A_pack_up_entry_on_a_story_piece_stays_usable_and_warns()
     {
         var game = new FakeGame();

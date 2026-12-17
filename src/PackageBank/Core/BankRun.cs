@@ -34,6 +34,9 @@ public abstract record BankOutcome
     /// <summary>The game will not take the piece down right now; Reason is its own words for why.</summary>
     public sealed record Blocked(string Name, string Reason) : BankOutcome;
 
+    /// <summary>Taking the piece down would throw away what it keeps (Loss): Pack up refuses it.</summary>
+    public sealed record WouldLose(string Name, PieceLoss Loss) : BankOutcome;
+
     /// <summary>No free yard spot, and the bank cannot take the piece either.</summary>
     public sealed record NoRoom(string Name) : BankOutcome;
 

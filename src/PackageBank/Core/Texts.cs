@@ -27,6 +27,9 @@ public static class Texts
     /// <summary>{1} is the game's reason.</summary>
     public static readonly Phrase Blocked = new("{0} can't be packed up right now: {1}", "{0}现在无法打包：{1}");
 
+    public static readonly Phrase LosesAnimals = new("Take the animals and eggs out of {0} first: packing it up would lose them.", "请先取出{0}里的动物和蛋：打包会让它们消失。");
+    public static readonly Phrase LosesUpgrades = new("{0} can't be packed up: its upgrades would be lost.", "{0}无法打包：它的升级会丢失。");
+    public static readonly Phrase LosesDogHome = new("{0} is your dog's only doghouse: packing it up would lower the dog's Mood and Intimacy. Place another doghouse first.", "{0}是狗唯一的狗屋：打包会让狗心情变差，亲密下降。请先再放一个狗屋。");
     public static readonly Phrase NoRoom = new("No free package spot in the yard, and no room in the bank for {0}.", "屋外空地上没有空的包裹位置，仓库也放不下{0}。");
     public static readonly Phrase PackedUp = new("{0} packed up. Its package is in the yard.", "{0}已打包，包裹在屋外空地上。");
     public static readonly Phrase PackedUpIntoBank = new("{0} packed up into the bank: the yard had no free package spot.", "{0}已打包存入仓库：屋外空地上没有空的包裹位置。");
@@ -79,6 +82,9 @@ public static class Texts
         ("escClose", new("Esc to close", "按 Esc 关闭")),
         ("packUp", new("Pack up", "打包")),
         ("holdsItems", new("Empty it first: it still holds items", "请先清空：里面还有物品")),
+        ("losesAnimals", new("Take the animals and eggs out first", "请先取出动物和蛋")),
+        ("losesUpgrades", new("Its upgrades would be lost", "它的升级会丢失")),
+        ("losesDogHome", new("Your dog's only doghouse: place another one first", "这是狗唯一的狗屋：请先再放一个")),
         ("noRoom", new("No free package spot, and no room in the bank", "没有空的包裹位置，仓库也放不下")),
         ("packToBank", new("Goes into the bank: the yard has no free package spot", "将存入仓库：屋外空地上没有空的包裹位置")),
         ("storyWarn", new("The story uses this. Install it again if the story gets stuck.", "剧情会用到它。如果剧情卡住，请重新安装。")),
@@ -97,7 +103,7 @@ public static class Texts
 
     private static List<Phrase> Collect()
     {
-        var all = new List<Phrase> { NoGame, NotHome, Gone, NotBankable, Busy, Full, Stored, NoSpot, TakenOut, HoldsItems, Blocked, NoRoom, PackedUp, PackedUpIntoBank, LayoutNote, StoryNote, Failed, Large, Medium, Small, Story, Defense };
+        var all = new List<Phrase> { NoGame, NotHome, Gone, NotBankable, Busy, Full, Stored, NoSpot, TakenOut, HoldsItems, Blocked, LosesAnimals, LosesUpgrades, LosesDogHome, NoRoom, PackedUp, PackedUpIntoBank, LayoutNote, StoryNote, Failed, Large, Medium, Small, Story, Defense };
 
         all.AddRange(Page.Select(word => word.Phrase));
 
@@ -121,10 +127,18 @@ public static class OutcomeMessage
         BankOutcome.TakenOut takenOut => Texts.TakenOut.Say(isChinese, takenOut.Name),
         BankOutcome.HoldsItems holds => Texts.HoldsItems.Say(isChinese, holds.Name),
         BankOutcome.Blocked blocked => Texts.Blocked.Say(isChinese, blocked.Name, blocked.Reason),
+        BankOutcome.WouldLose lose => LossLine(lose.Loss).Say(isChinese, lose.Name),
         BankOutcome.NoRoom noRoom => Texts.NoRoom.Say(isChinese, noRoom.Name),
         BankOutcome.PackedUp packed => PackedUp(packed, isChinese),
         BankOutcome.Failed => Texts.Failed.Pick(isChinese),
         _ => Texts.Failed.Pick(isChinese),
+    };
+
+    private static Phrase LossLine(PieceLoss loss) => loss switch
+    {
+        PieceLoss.Animals => Texts.LosesAnimals,
+        PieceLoss.Upgrades => Texts.LosesUpgrades,
+        _ => Texts.LosesDogHome,
     };
 
     private static string PackedUp(BankOutcome.PackedUp packed, bool isChinese)
