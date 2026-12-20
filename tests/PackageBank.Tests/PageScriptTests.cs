@@ -243,7 +243,7 @@ public class PageScriptTests
     {
         var page = new PageScript();
 
-        page.Run(PageWords.Script(isChinese: true));
+        page.Run(Texts.Words.Script(isChinese: true));
         page.Open(ViewOf(new FakeGame()));
 
         Assert.Contains("屋外空地上没有包裹。", page.Text(Panel));
@@ -707,7 +707,7 @@ public class PageScriptTests
 
         Assert.Contains("No packages in the yard.", page.Text(Panel));
 
-        page.Run(PageWords.Script(isChinese: true) + $"window.__slpkgbank.setData({view})");
+        page.Run(Texts.Words.Script(isChinese: true) + $"window.__slpkgbank.setData({view})");
 
         Assert.Contains("屋外空地上没有包裹。", page.Text(Panel));
         Assert.DoesNotContain("No packages in the yard.", page.Text(Panel));

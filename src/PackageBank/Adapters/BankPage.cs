@@ -25,7 +25,7 @@ internal sealed class BankPage : IBankPage
         // language, ahead of that call, so the call is drawn in them.
         _page = new WebPage(typeof(BankPage).Assembly, ScriptResource, Global, PageCommand.Prefix + "noscript", log)
         {
-            Words = PageWords.Script,
+            Words = Texts.Words.Script,
         };
     }
 

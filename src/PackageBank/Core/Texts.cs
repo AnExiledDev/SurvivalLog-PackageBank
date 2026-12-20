@@ -91,6 +91,9 @@ public static class Texts
         ("storyWarn", new("The story uses this. Install it again if the story gets stuck.", "剧情会用到它。如果剧情卡住，请重新安装。")),
     };
 
+    /// <summary>The panel's words in the game's language, as the statement that hands them to page.js before every call.</summary>
+    public static readonly PageWords Words = new("window.__slpkgbankWords", Page);
+
     public static IReadOnlyList<Phrase> All { get; } = Collect();
 
     public static Phrase SizeName(PackageSize size) => size switch
@@ -154,17 +157,5 @@ public static class OutcomeMessage
         return line;
     }
 
-    private static string Join(string line, Phrase note, bool isChinese) => line + (isChinese ? "" : " ") + note.Pick(isChinese);
-}
-
-/// <summary>The panel's own words in the game's language, as the statement that hands them to page.js before every call.</summary>
-public static class PageWords
-{
-    private static readonly string English = Statement(isChinese: false);
-    private static readonly string Chinese = Statement(isChinese: true);
-
-    public static string Script(bool isChinese) => isChinese ? Chinese : English;
-
-    private static string Statement(bool isChinese) =>
-        "window.__slpkgbankWords={" + string.Join(",", Texts.Page.Select(word => JsText.Literal(word.Key) + ":" + JsText.Literal(word.Phrase.Pick(isChinese)))) + "};";
+    private static string Join(string line, Phrase note, bool isChinese) => JoinTexts.Sentences(isChinese, new[] { line, note.Pick(isChinese) });
 }
