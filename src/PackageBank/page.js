@@ -27,7 +27,7 @@
     title: 'Package Bank', tip: 'Store packages for later and take them out again', counts: '{0} in the yard, {1} in the bank',
     inYard: 'In the yard', inBankTitle: 'In the bank', inBank: 'In the bank ({0})', bank: 'Bank', takeOut: 'Take out',
     large: 'Large', medium: 'Medium', small: 'Small', story: 'Story Items', defense: 'Defenses', noLimit: 'No limit',
-    spotsFree: '{0} free package spots in the yard', spotFree: '1 free package spot in the yard',
+    spotsFree: '{0} free package spots in the yard', 'spotsFree.one': '{0} free package spot in the yard',
     noRefund: 'Not refundable', busy: 'Being moved or installed', notBankable: "Can't be banked",
     full: 'Bank full for this size', shelfFull: 'bank full', noSpot: 'No free package spot',
     noSpotNote: 'No free package spot in the yard. Install, refund or bank a package to make room, then take one out.',
@@ -71,8 +71,12 @@
     return { limited: true, spots: 0, sizes: [], home: [], bank: [], takeWhy: null, shop: null };
   }
 
+  // A count line (Texts.PageCounts) has its count first and picks its form from it with the Toolkit's text.js.
   function say(key) {
     var words = window.__slpkgbankWords || ENGLISH;
+
+    if (words[key + '.one'] !== undefined && window.ExiledText) return window.ExiledText.countNamed.apply(null, [words, key, Number(arguments[1])].concat(Array.prototype.slice.call(arguments, 2)));
+
     var text = words[key] || ENGLISH[key] || key;
 
     for (var i = 1; i < arguments.length; i++) text = text.split('{' + (i - 1) + '}').join(String(arguments[i]));
@@ -392,7 +396,7 @@
     setText(ui.homeCount, String(data.home.length));
     setText(ui.bankTitle, say('inBankTitle'));
     setText(ui.bankCount, String(data.bank.length));
-    setText(ui.spots, data.spots === 1 ? say('spotFree') : say('spotsFree', data.spots));
+    setText(ui.spots, say('spotsFree', data.spots));
     ui.spots.className = 'pb-spots' + (data.spots > 0 ? '' : ' pb-bad');
     renderList('h', ui.homeList, data.home, homeRow, homeNote, null, 'emptyHome', 'emptyHomeHint');
     renderList('b', ui.bankList, data.bank, bankRow, null, data.takeWhy && data.bank.length > 0 ? data.takeWhy : null, 'emptyBank', 'emptyBankHint');

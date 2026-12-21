@@ -26,6 +26,7 @@ internal sealed class BankPage : IBankPage
         _page = new WebPage(typeof(BankPage).Assembly, ScriptResource, Global, PageCommand.Prefix + "noscript", log)
         {
             Words = Texts.Words.Script,
+            ToolkitScripts = new[] { WebPage.Text },
         };
     }
 

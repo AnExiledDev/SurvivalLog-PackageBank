@@ -172,6 +172,26 @@ public class PageScriptTests
     }
 
     [Fact]
+    public void The_free_spots_line_picks_its_form_from_the_words_the_plugin_sends()
+    {
+        var game = Yard(out _, out _);
+        var page = new PageScript();
+        page.Run(Texts.Words.Script(isChinese: false));
+
+        game.FreeSpots = 1;
+        page.Open(ViewOf(game));
+        Assert.Equal("1 free package spot in the yard", page.Text("document.querySelector('.pb-spots').textContent"));
+
+        game.FreeSpots = 3;
+        page.Open(ViewOf(game));
+        Assert.Equal("3 free package spots in the yard", page.Text("document.querySelector('.pb-spots').textContent"));
+
+        page.Run(Texts.Words.Script(isChinese: true));
+        page.Open(ViewOf(game));
+        Assert.Equal("屋外空地上有 3 个空的包裹位置", page.Text("document.querySelector('.pb-spots').textContent"));
+    }
+
+    [Fact]
     public void A_shelf_card_press_shows_only_that_shelf_in_both_lists_and_a_second_press_shows_all_again()
     {
         var page = new PageScript();

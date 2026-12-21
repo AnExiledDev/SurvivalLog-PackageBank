@@ -24,6 +24,8 @@ internal sealed class PageScript
 
         if (isToolkitFirst) _engine.Execute(Resource("ExiledToolkit.api.js"));
 
+        // The plugin puts the Toolkit's text.js in front of page.js, so it is always there with it.
+        _engine.Execute(Resource("ExiledToolkit.text.js"));
         _engine.Execute(Resource("PackageBank.page.js"));
         Hear();
     }

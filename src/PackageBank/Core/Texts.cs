@@ -64,8 +64,6 @@ public static class Texts
         ("story", new("Story Items", "剧情物品")),
         ("defense", new("Defenses", "防御设施")),
         ("noLimit", new("No limit", "无上限")),
-        ("spotsFree", new("{0} free package spots in the yard", "屋外空地上有 {0} 个空的包裹位置")),
-        ("spotFree", new("1 free package spot in the yard", "屋外空地上有 1 个空的包裹位置")),
         ("noRefund", new("Not refundable", "不可退货")),
         ("busy", new("Being moved or installed", "正在搬运或安装")),
         ("notBankable", new("Can't be banked", "无法存入")),
@@ -91,8 +89,14 @@ public static class Texts
         ("storyWarn", new("The story uses this. Install it again if the story gets stuck.", "剧情会用到它。如果剧情卡住，请重新安装。")),
     };
 
+    /// <summary>The panel's lines that change with a count. page.js passes the count first, as {0}.</summary>
+    public static readonly (string Name, Counted Counted)[] PageCounts =
+    {
+        ("spotsFree", new(new("{0} free package spot in the yard", "屋外空地上有 {0} 个空的包裹位置"), new("{0} free package spots in the yard", "屋外空地上有 {0} 个空的包裹位置"))),
+    };
+
     /// <summary>The panel's words in the game's language, as the statement that hands them to page.js before every call.</summary>
-    public static readonly PageWords Words = new("window.__slpkgbankWords", Page);
+    public static readonly PageWords Words = new("window.__slpkgbankWords", Page, PageCounts);
 
     public static IReadOnlyList<Phrase> All { get; } = Collect();
 
