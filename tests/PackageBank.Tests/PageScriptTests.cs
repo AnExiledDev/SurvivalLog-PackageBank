@@ -573,6 +573,20 @@ public class PageScriptTests
         Assert.Equal(new PageCommand.PackMenu(), Assert.Single(page.Sent));
     }
 
+    // The game's reason may end its sentence (in English) or not (in Chinese), so the story warning is a separate part
+    // of the tooltip, split off by the game's divider, and never glued on after it.
+    [Fact]
+    public void A_blocked_story_piece_shows_the_reason_and_the_story_warning_as_two_parts_of_its_tooltip()
+    {
+        var game = new FakeGame();
+        game.OpenMenuOnPiece(Lamp, block: "Turn it off first", isStory: true);
+        var page = InPieceMenu(game);
+
+        var parts = page.Text("menuPack().querySelector('.menu-btn-tooltip').children.map(function (n) { return n.className + ':' + n.textContent; }).join('|')");
+
+        Assert.Equal("tip-text:Turn it off first|tip-divider:|tip-text:" + Texts.Page.Single(w => w.Key == "storyWarn").Phrase.En, parts);
+    }
+
     [Fact]
     public void The_pack_up_entry_goes_once_the_piece_is_packed()
     {

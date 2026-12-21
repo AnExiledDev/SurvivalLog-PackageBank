@@ -709,7 +709,7 @@
   function menuItem() {
     var item = state.menu ? bankItem(state.menu) : state.pack ? packItem(state.pack) : null;
 
-    if (item) item.key = [item.action, item.isLocked, item.tip].join('|');
+    if (item) item.key = [item.action, item.isLocked].concat(item.tips).join('|');
 
     return item;
   }
@@ -717,16 +717,16 @@
   function bankItem(menu) {
     var why = menu.why || '';
 
-    return { cls: MENU_CLASS, label: say('bank'), tip: why ? say(why) : '', isLocked: !!why, action: 'menubank' };
+    return { cls: MENU_CLASS, label: say('bank'), tips: why ? [say(why)] : [], isLocked: !!why, action: 'menubank' };
   }
 
-  // A blocked piece shows the game's reason. A story piece warns either way, as packing it is allowed.
+  // A blocked piece shows the game's reason. A story piece warns either way, as packing it is allowed. The warning is a
+  // separate part of the tooltip, since the reason may or may not end with a period.
   function packItem(pack) {
     var tip = pack.why === 'blocked' ? pack.reason || '' : pack.why ? say(pack.why) : pack.intoBank ? say('packToBank') : '';
+    var tips = (tip ? [tip] : []).concat(pack.story ? [say('storyWarn')] : []);
 
-    if (pack.story) tip = tip ? tip + ' ' + say('storyWarn') : say('storyWarn');
-
-    return { cls: PACK_CLASS, label: say('packUp'), tip: tip, isLocked: !!pack.why, action: 'menupack' };
+    return { cls: PACK_CLASS, label: say('packUp'), tips: tips, isLocked: !!pack.why, action: 'menupack' };
   }
 
   // The menu draws its entries a moment after it opens; adding the Bank entry the moment they appear, rather than at
@@ -742,6 +742,19 @@
     }).observe(doc.body, { childList: true, subtree: true });
   }
 
+  // Built like the game's menu tooltips: one tip-text per part, with a tip-divider between them.
+  function tooltip(doc, tips) {
+    var node = make(doc, 'div', 'menu-btn-tooltip');
+
+    tips.forEach(function (tip) {
+      if (node.firstChild) node.appendChild(make(doc, 'div', 'tip-divider'));
+
+      node.appendChild(make(doc, 'div', 'tip-text', tip));
+    });
+
+    return node;
+  }
+
   function menuEntry(doc, item) {
     var node = make(doc, 'div', 'menu-btn show ' + item.cls + (item.isLocked ? ' locked' : ''));
     var svg = boxIcon(doc, 'menu-btn-icon');
@@ -752,7 +765,7 @@
     node.appendChild(svg);
     node.appendChild(make(doc, 'span', 'menu-btn-text', item.label));
 
-    if (item.tip) node.appendChild(make(doc, 'div', 'menu-btn-tooltip', item.tip));
+    if (item.tips.length) node.appendChild(tooltip(doc, item.tips));
 
     node.addEventListener('click', function (e) {
       e.stopPropagation();

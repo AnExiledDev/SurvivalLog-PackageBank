@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.9
+
+- Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.38.0 or newer.
+- The Pack up tooltip on a story piece that also has a reason (like "Turn it off first") now shows the reason and the story warning as two parts with a line between them, the way the game's tooltips do. Before, the two ran together on one line.
+
 ## 0.8.8
 
 - Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.38.0 or newer.
