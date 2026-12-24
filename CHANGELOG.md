@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.10
+
+- Now in Korean, Japanese, Russian and French too. These are machine translations. They need Exiled's Toolkit 0.47.0 or later.
+- Made for Survival Log 1.2.24806.
+
 ## 0.8.9
 
 - Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.38.0 or newer.
@@ -53,7 +58,7 @@
 
 ## 0.8.0
 
-- Fixed: some of the house's own furniture (cabinets, workbenches, the radio and more) doesn't stand on a build spot. Once you packed one up or removed it, nothing could go where it stood again, not even that piece. Now a build spot of its size opens there, so its package or anything else that size can go back. Turn it on with the setting `SpotsWhereFixturesStood`.
+- Fixed: some of the house furniture (cabinets, workbenches, the radio and more) doesn't stand on a build spot. Once you packed one up or removed it, nothing could go where it stood again, not even that piece. Now a build spot of its size opens there, so its package or anything else that size can go back. Turn it on with the setting `SpotsWhereFixturesStood`.
 - New setting `UninstallPrep` under Uninstall, off by default. Turn it on before you remove the mod: it packs up every piece standing on one of those spots, since the game without the mod has no spot there. The README's Uninstall section has the steps.
 - Works with Survival Log 1.1.20719 and 1.1.21271.
 

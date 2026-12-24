@@ -9,7 +9,7 @@ A BepInEx mod for Survival Log. Store furniture packages from your yard in a ban
 - **Shelf cards:** a card for each shelf along the top shows how many packages are on it out of its limit, and turns red when the shelf is full. Click a card to show only that shelf in both lists. Click it again, or `Show all` at the bottom, to show everything.
 - **Bank from the yard:** click a package in your yard and its menu (Install, Return) gets a `Bank` entry that moves it straight into the bank.
 - **Pack up placed furniture:** click a piece of furniture in your home that the Layout screen lets you both move and remove, and its menu gets a `Pack up` entry. The piece turns back into its package, in its color and with its appearance (a Christmas one, say). The package goes on a free package spot in the yard, or into the bank if the yard has no free spot and its shelf has room. The shop's Refund pays the current price for it, wherever it came from. A storage piece has to be empty first. A coop, cage, rat box or fish pond can only be packed up with no animals, eggs or upgrades in it, because the game throws those away when it comes down. A coop or cage's manure goes into your inventory first as Basic Fertilizer, the same as its Clean All button. If your inventory runs out of room, the piece stays put and a message tells you to make room. Your dog's only doghouse can't be packed up, because losing it costs the dog Mood and Intimacy: place a second one first. While a piece can't come down (switched on, in use, a plant growing), the entry is greyed out and shows the game's reason. Story pieces can be packed up too, and their entry warns you that the story uses them. Set `PackUp` to `false` to remove the entry.
-- **Spots where house furniture stood:** some of the house's own furniture (cabinets, workbenches, the radio and more) doesn't stand on a build spot. Once one is packed up or removed, nothing can go where it stood. Set `SpotsWhereFixturesStood` to `true` and a build spot of its size opens there, so its package or anything else that size can go back. It's off by default. Turning it off again stops new ones opening, and a spot with furniture on it stays.
+- **Spots where house furniture stood:** some of the house furniture (cabinets, workbenches, the radio and more) doesn't stand on a build spot. Once one is packed up or removed, nothing can go where it stood. Set `SpotsWhereFixturesStood` to `true` and a build spot of its size opens there, so its package or anything else that size can go back. It's off by default. Turning it off again stops new ones opening, and a spot with furniture on it stays.
 - **In the build shop:** every bought package in the shop's package list gets a `Bank` button next to its Refund button, and the banked packages are listed below the shop's list with their icons, each with `Take out`. You can move packages in and out of the bank while you shop.
 - **Size limits:** you set how many large, medium, small and defense packages (sandbags, spike barriers and the like) the bank holds, or turn the limits off. By default it holds 4 large, 6 medium, 8 small and 4 defense packages.
 - **Story Items:** free one-off packages, such as the Recorder from the hospital, go on a Story Items shelf with no limit.
@@ -17,7 +17,7 @@ A BepInEx mod for Survival Log. Store furniture packages from your yard in a ban
 - **Greyed-out buttons say why:** when a shelf is full, its group in the yard list says `bank full`. When the yard has no free package spot, a notice at the top of the bank list says so. A package being moved or installed says so under its name.
 - **UI size:** Exiled's Toolkit's UI size setting (`UiScale`) draws the bank panel bigger or smaller, as long as it still fits on the screen. The HUD button and the Bank buttons in the build shop and the click menu stay the same size as the game's buttons. Package Bank's own `UiScale` under Interface sets a size for this mod alone. At 0, the default, it follows the Toolkit's.
 
-Works in English and Chinese.
+Works in English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in the Toolkit's `Language` setting.
 
 ## Good to know
 
@@ -36,7 +36,7 @@ Works in English and Chinese.
 
 ## Requirements
 
-- Survival Log 1.2.24510. A game update can break it until the mod is updated.
+- Survival Log 1.2.24806. A game update can break it until the mod is updated.
 - [BepInEx for Survival Log](https://www.nexusmods.com/survivallog/mods/12). Install it first.
 - [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.38.0 or newer. Package Bank does not load without it. It shows Package Bank's messages as toasts while the bank panel is closed, applies settings changed on the Mod Manager's Mods screen without a restart, and its UI size setting sizes the bank panel.
 - Optional: [Mod Manager](https://www.nexusmods.com/survivallog/mods/73). With it, you can change every setting in game on its Mods screen and see what each one does, without opening the config file.

@@ -12,7 +12,7 @@ Your yard only has so many package spots. Package Bank gives you somewhere to pu
 [*][b]Shelf cards[/b]: a card for each shelf shows how full it is. Click one to show only that shelf in both lists.[/*]
 [*][b]Bank from the yard[/b]: click a package in your yard and its menu gets a [b]Bank[/b] entry beside Install and Return.[/*]
 [*][b]Pack up placed furniture[/b]: click a piece of furniture in your home that the Layout screen lets you both move and remove, and its menu gets a [b]Pack up[/b] entry. The piece turns back into its package, in its color and with its appearance (a Christmas one, say). The package goes on a free package spot in the yard, or into the bank when the yard is full. The shop's Refund pays the current price for it. A storage piece has to be empty first, and when the game won't let a piece come down, the entry says why. A coop, cage, rat box or fish pond can only be packed up with no animals, eggs or upgrades in it, because the game throws those away. A coop or cage's manure goes into your inventory first as Basic Fertilizer, the same as its Clean All button, and if your inventory runs out of room, the piece stays put. Your dog's only doghouse can't be packed up, because losing it costs the dog Mood and Intimacy. Story pieces can be packed up too, with a warning.[/*]
-[*][b]Spots where house furniture stood[/b]: some of the house's own furniture (cabinets, workbenches, the radio and more) doesn't stand on a build spot. Once one is packed up or removed, nothing can go where it stood. Turn on SpotsWhereFixturesStood and a build spot of its size opens there, so its package or anything else that size can go back.[/*]
+[*][b]Spots where house furniture stood[/b]: some of the house furniture (cabinets, workbenches, the radio and more) doesn't stand on a build spot. Once one is packed up or removed, nothing can go where it stood. Turn on SpotsWhereFixturesStood and a build spot of its size opens there, so its package or anything else that size can go back.[/*]
 [*][b]Bank from the build shop[/b]: every bought package in the shop's package list gets a [b]Bank[/b] button next to its Refund button.[/*]
 [*][b]Banked packages in the shop[/b]: the bank is listed below the shop's package list, each package with [b]Take out[/b].[/*]
 [*][b]Size limits[/b]: you set how many large, medium and small packages the bank holds, or turn the limits off. By default it holds 4 large, 6 medium and 8 small packages.[/*]
@@ -30,7 +30,7 @@ There is no hotkey to open the panel. Use the HUD button.
 
 The bank is kept in your save file. A new loop empties it, so take out anything you want to keep before starting one.
 
-Works in English and Chinese.
+Works in English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.
 
 [size=5]Known issues[/size]
 [list]
@@ -51,7 +51,7 @@ Works in English and Chinese.
 
 [size=5]Requirements[/size]
 [list]
-[*]Survival Log 1.2.24510. A game update can break it until the mod is updated.[/*]
+[*]Survival Log 1.2.24806. A game update can break it until the mod is updated.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]. Install it first.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.38.0 or newer. Package Bank does not load without it. It shows Package Bank's messages as toasts while the bank panel is closed, applies settings changed on the Mod Manager's Mods screen without a restart, and its UI size setting sizes the bank panel.[/*]
 [*]Optional: [url=https://www.nexusmods.com/survivallog/mods/73]Mod Manager[/url]. With it, you can change every setting in game on its Mods screen and see what each one does, without opening the config file.[/*]
@@ -113,6 +113,8 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-PackageBa
 
 仓库保存在你的存档里。开始新的轮回会清空仓库，开始前请先取出想保留的包裹。
 
+支持英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译，需要 Exiled's Toolkit 0.47.0 或更高版本。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。
+
 [size=5]已知问题[/size]
 [list]
 [*]开始新的轮回会清空仓库。[/*]
@@ -131,7 +133,7 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-PackageBa
 
 [size=5]前置要求[/size]
 [list]
-[*]Survival Log 1.2.24510。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
+[*]Survival Log 1.2.24806。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]，请先安装。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.38.0 或更新版本。没有它本模组不会加载。仓库面板关闭时，它把 Package Bank 的消息显示为弹出通知。它还让在 Mod Manager 的「模组」界面修改的设置无需重启即可生效，它的界面大小设置也能调整仓库面板的大小。[/*]
 [*]可选：[url=https://www.nexusmods.com/survivallog/mods/73]Mod Manager[/url]。装了它，可以在游戏里它的「模组」界面修改每项设置，并看到每项的说明，不用打开配置文件。[/*]

@@ -19,7 +19,7 @@ namespace PackageBank;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.packagebank";
-    private const string Version = "0.8.9";
+    private const string Version = "0.8.10";
 
     /// <summary>Exiled's Toolkit: its shared helpers, toasts, live settings and UI size all come from it.</summary>
     private const string ToolkitGuid = "com.dev.survivallog.exiledtoolkit";
@@ -63,7 +63,7 @@ public sealed class Plugin : BasePlugin
             "Add Pack up to the click menu on placed furniture, to turn a piece back into its package. Set to false to take the entry away.\n" +
             "在已摆放家具的点击菜单中加入「打包」，把家具变回包裹。设为 false 则不显示该选项。"));
         var fixtureSpots = Config.Bind("Furniture", "SpotsWhereFixturesStood", false, new ConfigDescription(
-            "Some of the house's own furniture (cabinets, workbenches, the radio) stands on no build spot, so once one is packed up or removed, nothing can go where it stood. Set to true to open a build spot of its size there, so it or anything else that size can go back. Turning it off again opens no new ones; a spot with furniture on it stays.\n" +
+            "Some of the house furniture (cabinets, workbenches, the radio) stands on no build spot, so once one is packed up or removed, nothing can go where it stood. Set to true to open a build spot of its size there, so it or anything else that size can go back. Turning it off again opens no new ones; a spot with furniture on it stays.\n" +
             "房子自带的部分家具（柜子、工作台、收音机）不在建造位上，打包或拆除后，原位置就放不了任何东西。设为 true 则在原位置出现一个同尺寸的建造位，可以把它或其他同尺寸家具放回去。之后再关闭则不再出现新的建造位；已放了家具的建造位会保留。"));
         var uninstallPrep = Config.Bind("Uninstall", "UninstallPrep", false, new ConfigDescription(
             "Turn this on before you remove Package Bank, then load your save at home. Every piece standing on a spot where house furniture stood is packed into a yard package, since the game without the mod has no such spot. House furniture the game has no package for (the office clutter in the Warehouse Manager's home, for one) goes back where it stood, from the yard or the bank. Then take everything out of the bank, save, quit, and remove PackageBank.dll. package-bank.log lists every piece, and any that could not be packed or put back (one that still holds items, say).\n" +
