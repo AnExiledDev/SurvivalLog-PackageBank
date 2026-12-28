@@ -9,7 +9,7 @@
 - Packages that are the same share one row with a count.
 - Each shelf also shows how many packages in your yard belong on it.
 - Needs Exiled's Toolkit 0.51.0 or newer.
-- Made for Survival Log 1.2.25264.
+- Made for Survival Log 1.3.25706.
 
 ## 0.8.10
 
