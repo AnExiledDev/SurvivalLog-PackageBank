@@ -189,4 +189,34 @@ public class BankViewTests
         Assert.True(pack.GetProperty("intoBank").GetBoolean());
         Assert.True(pack.GetProperty("story").GetBoolean());
     }
+
+    [Fact]
+    public void Each_package_carries_its_color_look_and_refund_and_a_looted_one_has_no_refund()
+    {
+        var game = new FakeGame();
+        game.Add(Lamp, paid: 40, dye: 3, skin: Christmas);
+        game.Add(Lamp, isPurchased: false);
+        BankRun.Store(game, Defaults, game.Add(Bed, paid: 450).Id);
+
+        var view = View(game);
+        var home = view.GetProperty("home");
+
+        Assert.Equal((Lamp, "Red", "#c03030", "Christmas", 40), (home[0].GetProperty("cfg").GetInt32(), home[0].GetProperty("color").GetString(), home[0].GetProperty("hex").GetString(), home[0].GetProperty("look").GetString(), home[0].GetProperty("refund").GetInt32()));
+        Assert.All(new[] { "color", "hex", "look", "refund" }, name => Assert.Equal(JsonValueKind.Null, home[1].GetProperty(name).ValueKind));
+        Assert.Equal(450, view.GetProperty("bank")[0].GetProperty("refund").GetInt32());
+    }
+
+    [Fact]
+    public void What_a_kind_of_furniture_does_is_sent_once_under_its_id()
+    {
+        var game = new FakeGame();
+        game.Add(Lamp);
+        game.Add(Lamp);
+        game.Facts[Lamp] = new PackageFacts("Lights up \"a\" room.", "Tabletop", 1.5f, 12);
+
+        var kind = Assert.Single(View(game).GetProperty("kinds").EnumerateObject());
+
+        Assert.Equal("10", kind.Name);
+        Assert.Equal(("Lights up \"a\" room.", "Tabletop", 1.5, 12), (kind.Value.GetProperty("des").GetString(), kind.Value.GetProperty("spot").GetString(), kind.Value.GetProperty("power").GetDouble(), kind.Value.GetProperty("cells").GetInt32()));
+    }
 }

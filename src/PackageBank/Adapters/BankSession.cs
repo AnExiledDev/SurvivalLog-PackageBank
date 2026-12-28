@@ -27,6 +27,7 @@ internal sealed class BankSession
     private BankLimits _limits = new(IsLimited: true, Large: 4, Medium: 6, Small: 8, Defense: 4);
 
     private float _nextRefreshAt;
+    private BankBatch? _batch;
     private bool _isOpen;
     private bool _watchesMenuEveryFrame = true;
     private long? _menuOpenOn;
@@ -60,6 +61,8 @@ internal sealed class BankSession
         _page.KeepInstalled(now);
 
         while (_messages.TryTake(out var message)) HandleSafely(PageCommand.Parse(message));
+
+        if (_batch != null) StepBatch(_batch);
 
         if (_isOpen && Input.GetKeyDown(KeyCode.Escape))
         {
@@ -135,6 +138,12 @@ internal sealed class BankSession
                 break;
             case PageCommand.Store store:
                 Press($"bank package {store.PackageId}", () => BankRun.Store(_game, _limits, store.PackageId));
+                break;
+            case PageCommand.StoreAll all:
+                StartBatch(BankBatch.Store(all.PackageIds));
+                break;
+            case PageCommand.TakeOutAll all:
+                StartBatch(BankBatch.TakeOut(all.Slots));
                 break;
             case PageCommand.StoreShopRow row:
                 Press($"bank shop row {row.Index}", () => BankRun.StoreShopRow(_game, _limits, row.Index));
@@ -224,6 +233,37 @@ internal sealed class BankSession
         _page.Open(view);
     }
 
+    /// <summary>One batch at a time. The page holds its buttons until the first one's result line, so a second is a stray press.</summary>
+    private void StartBatch(BankBatch batch) => _batch ??= batch;
+
+    /// <summary>Moves one more package of the batch, and says how it went once the last one is through.</summary>
+    private void StepBatch(BankBatch batch)
+    {
+        var isChinese = GameLanguage.IsChinese();
+
+        try
+        {
+            if (batch.Step(_game, _limits) is not { } result) return;
+
+            _log($"batch: {result}");
+            ShowResult(OutcomeMessage.Describe(result, isChinese), result.Refused is BankOutcome.Failed ? ToastKind.Error : ToastKind.Info);
+        }
+        catch (Exception ex)
+        {
+            _log("batch failed: " + ex);
+            ShowResult(Texts.Failed.Pick(isChinese), ToastKind.Error);
+        }
+
+        _batch = null;
+    }
+
+    private void ShowResult(string message, ToastKind kind)
+    {
+        _page.Status(message, _isOpen, kind);
+        _feed.Forget();
+        Refresh();
+    }
+
     /// <summary>
     /// Runs one press, shows what it did, and redraws the panel and the shop rows straight after. Only a page command
     /// gets here, never a plain frame.
@@ -245,8 +285,6 @@ internal sealed class BankSession
             _log($"{name} failed: {ex}");
         }
 
-        _page.Status(message, _isOpen, message == Texts.Failed.Pick(isChinese) ? ToastKind.Error : ToastKind.Info);
-        _feed.Forget();
-        Refresh();
+        ShowResult(message, message == Texts.Failed.Pick(isChinese) ? ToastKind.Error : ToastKind.Info);
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 
 namespace PackageBank.Core;
@@ -26,6 +27,12 @@ public abstract record PageCommand
 
     /// <summary>A banked package's Take out button, in the panel or the shop.</summary>
     public sealed record TakeOut(int Slot) : PageCommand;
+
+    /// <summary>A Bank all button: every yard package it stands for.</summary>
+    public sealed record StoreAll(IReadOnlyList<long> PackageIds) : PageCommand;
+
+    /// <summary>A Take out all button: every bank slot it stands for.</summary>
+    public sealed record TakeOutAll(IReadOnlyList<long> Slots) : PageCommand;
 
     /// <summary>The Bank button beside a row of the build shop's package list.</summary>
     public sealed record StoreShopRow(int Index) : PageCommand;
@@ -59,6 +66,8 @@ public abstract record PageCommand
             ("close", 1) => new Close(),
             ("store", 2) when long.TryParse(parts[1], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var id) => new Store(id),
             ("takeout", 2) when TryNumber(parts[1], out var slot) => new TakeOut(slot),
+            ("storeall", 2) when TryNumbers(parts[1], out var ids) => new StoreAll(ids),
+            ("takeall", 2) when TryNumbers(parts[1], out var slots) => new TakeOutAll(slots),
             ("bank", 2) when TryNumber(parts[1], out var index) => new StoreShopRow(index),
             ("menubank", 1) => new StoreMenu(),
             ("menupack", 1) => new PackMenu(),
@@ -66,6 +75,22 @@ public abstract record PageCommand
             ("noscript", 1) => new NoScript(),
             _ => new Unknown(message),
         };
+    }
+
+    /// <summary>A list like "12,15,18". One broken number refuses the whole list, so nothing moves that the page did not mean.</summary>
+    private static bool TryNumbers(string text, out IReadOnlyList<long> numbers)
+    {
+        var found = new List<long>();
+        numbers = found;
+
+        foreach (var part in text.Split(','))
+        {
+            if (!long.TryParse(part, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number)) return false;
+
+            found.Add(number);
+        }
+
+        return true;
     }
 
     private static bool TryNumber(string text, out int number) => int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out number);

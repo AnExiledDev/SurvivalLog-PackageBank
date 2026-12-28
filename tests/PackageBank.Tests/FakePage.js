@@ -36,7 +36,8 @@ var FakeElement = class {
   constructor(tagName) {
     var element = this;
 
-    this.tagName = tagName;
+    // Browsers report HTML tag names in capitals, and page.js checks them that way.
+    this.tagName = tagName.charAt(0) === '#' ? tagName : tagName.toUpperCase();
     this.id = '';
     this.parentElement = null;
     this.children = [];
@@ -45,6 +46,9 @@ var FakeElement = class {
     this.classes = [];
     this.listeners = {};
     this.style = {};
+    this.value = '';
+    this.disabled = false;
+    this.scrollTop = 0;
     this.classList = {
       contains: function (name) { return element.classes.indexOf(name) >= 0; },
       add: function (name) { if (element.classes.indexOf(name) < 0) element.classes.push(name); }
@@ -55,21 +59,33 @@ var FakeElement = class {
 
   get firstChild() { return this.children.length ? this.children[0] : null; }
 
-  get nextSibling() {
-    if (!this.parentElement) return null;
+  get lastChild() { return this.children.length ? this.children[this.children.length - 1] : null; }
 
-    var siblings = this.parentElement.children;
+  get nextSibling() {
+    var siblings = this.parentElement ? this.parentElement.children : [];
 
     return siblings[siblings.indexOf(this) + 1] || null;
   }
 
-  // In a document: its topmost ancestor is a document's head or body.
+  get ownerDocument() { return document; }
+
+  // In the page while some ancestor is a document's head or body.
   get isConnected() {
-    var top = this;
+    for (var element = this; element; element = element.parentElement) {
+      if (element.isDocumentRoot) return true;
+    }
 
-    while (top.parentElement) top = top.parentElement;
+    return false;
+  }
 
-    return !!top.isDocumentRoot;
+  get nextElementSibling() {
+    var siblings = this.parentElement ? this.parentElement.children : [];
+
+    for (var i = siblings.indexOf(this) + 1; i > 0 && i < siblings.length; i++) {
+      if (siblings[i].tagName !== '#text') return siblings[i];
+    }
+
+    return null;
   }
 
   get className() { return this.classes.join(' '); }
@@ -91,6 +107,10 @@ var FakeElement = class {
   getAttribute(name) { return this.hasAttribute(name) ? this.attrs[name] : null; }
 
   setAttribute(name, value) { this.attrs[name] = String(value); }
+
+  blur() {}
+
+  removeAttribute(name) { delete this.attrs[name]; }
 
   addEventListener(type, listener) {
     (this.listeners[type] = this.listeners[type] || []).push(listener);
@@ -211,7 +231,7 @@ function matchesStep(element, step) {
     case '[':
       return element.hasAttribute(step.slice(1, -1));
     default:
-      return element.tagName === step;
+      return element.tagName === step.toUpperCase();
   }
 }
 
@@ -242,7 +262,9 @@ var FakeDocument = class {
   // The browser hands back the list it keeps for the tag, so asking for it is not a search; it is read here the moment
   // it is asked for, which is all the scripts need of it.
   getElementsByTagName(tagName) {
-    return descendantsOf([this.head, this.body]).filter(function (element) { return element.tagName === tagName; });
+    var wanted = tagName.toUpperCase();
+
+    return descendantsOf([this.head, this.body]).filter(function (element) { return element.tagName === wanted; });
   }
 
   getElementsByClassName(name) {
@@ -425,9 +447,68 @@ function shopTakeOut(slot) {
   return shopBank().querySelectorAll('[data-act]').filter(function (node) { return node.getAttribute('data-args') === String(slot); })[0];
 }
 
+// Whether the player can see the element: nothing it sits in is hidden.
+function isShown(element) {
+  for (var node = element; node; node = node.parentElement) {
+    if (node.style.display === 'none') return false;
+  }
+
+  return true;
+}
+
+// The text of the element that the player can see.
+function shownText(element) {
+  if (element.style.display === 'none') return '';
+
+  return element.text + element.children.map(shownText).join('');
+}
+
+// The panel's two lists: the yard's (0) and the bank's (1).
+function column(index) {
+  return document.querySelectorAll('.pb-col')[index];
+}
+
+function shownRows(index) {
+  return column(index).querySelectorAll('.ex-row').filter(isShown);
+}
+
+// The shelf headings of a list, each with its count and what is wrong with the shelf.
+function shelfNames(index) {
+  return column(index).querySelectorAll('.pb-group').filter(isShown).map(function (group) { return shownText(group.querySelector('.ex-h')); }).join('|');
+}
+
+// The row of a package by its name.
+function rowNamed(index, name) {
+  return shownRows(index).filter(function (row) { return row.querySelector('b').textContent === name; })[0];
+}
+
+// The details of the picked package, "name: value" for each fact.
+function facts() {
+  return document.querySelectorAll('.pb-fact').filter(isShown).map(function (fact) { return fact.querySelector('span').textContent + ': ' + fact.querySelector('b').textContent; }).join('|');
+}
+
+// An event of any type, bubbling from the target as focusin, focusout and input do in a browser.
+function fire(target, type, extra) {
+  var isStopped = false;
+  var event = { type: type, target: target, stopPropagation: function () { isStopped = true; } };
+
+  Object.keys(extra || {}).forEach(function (key) { event[key] = extra[key]; });
+
+  for (var node = target; node && !isStopped; node = node.parentElement) {
+    (node.listeners[type] || []).slice().forEach(function (listener) { listener(event); });
+  }
+}
+
+// Typing into a text box: it takes focus, its value changes, and the page hears the input.
+function type(input, text) {
+  fire(input, 'focusin');
+  input.value = text;
+  fire(input, 'input');
+}
+
 function panelButton(action, args) {
   return document.querySelectorAll('[data-act]').filter(function (node) {
-    return node.getAttribute('data-act') === action && (args == null || node.getAttribute('data-args') === String(args));
+    return node.getAttribute('data-act') === action && (args == null || node.getAttribute('data-args') === String(args)) && isShown(node);
   })[0];
 }
 

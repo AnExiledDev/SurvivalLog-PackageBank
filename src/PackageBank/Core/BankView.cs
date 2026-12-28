@@ -23,6 +23,7 @@ public static class BankView
         json.Append(",\"sizes\":[").Append(string.Join(",", PackageSizes.All.Select(size => Size(bank, limits, size)))).Append(']');
         json.Append(",\"home\":[").Append(string.Join(",", bank.Home.Select(package => Home(bank, limits, package)))).Append(']');
         json.Append(",\"bank\":[").Append(string.Join(",", bank.Banked.Select(Banked))).Append(']');
+        json.Append(",\"kinds\":{").Append(string.Join(",", bank.Facts.Select(kind => Kind(kind.Key, kind.Value)))).Append('}');
         json.Append(",\"takeWhy\":").Append(bank.FreeSpots > 0 ? "null" : Str("noSpot"));
         json.Append(",\"menu\":").Append(Menu(bank, limits));
         json.Append(",\"pack\":").Append(Pack(bank, limits));
@@ -45,6 +46,7 @@ public static class BankView
         + ",\"icon\":" + Str(package.Icon)
         + ",\"size\":" + SizeKey(package.Size)
         + ",\"looted\":" + Bool(!package.IsPurchased)
+        + Traits(package.ConfigId, package.Traits)
         + ",\"why\":" + Why(BankRun.Refusal(bank, limits, package))
         + "}";
 
@@ -54,6 +56,22 @@ public static class BankView
         + ",\"icon\":" + Str(banked.Icon)
         + ",\"size\":" + SizeKey(banked.Size)
         + ",\"looted\":" + Bool(!banked.Entry.IsPurchased)
+        + Traits(banked.Entry.ConfigId, banked.Traits)
+        + "}";
+
+    /// <summary>The furniture's id, which finds its line in "kinds", and what sets this package apart from others of that furniture.</summary>
+    private static string Traits(int configId, PackageTraits traits) =>
+        ",\"cfg\":" + Num(configId)
+        + ",\"color\":" + Str(traits.Color?.Name)
+        + ",\"hex\":" + Str(traits.Color?.Hex)
+        + ",\"look\":" + Str(traits.Look)
+        + ",\"refund\":" + (traits.Refund is { } refund ? Num(refund) : "null");
+
+    private static string Kind(int configId, PackageFacts facts) =>
+        "\"" + Num(configId) + "\":{\"des\":" + Str(facts.Description)
+        + ",\"spot\":" + Str(facts.Spot)
+        + ",\"power\":" + facts.Power.ToString("0.#", CultureInfo.InvariantCulture)
+        + ",\"cells\":" + Num(facts.Cells)
         + "}";
 
     /// <summary>Null unless the game's click menu is open on a yard package the bank lists; the car's and the doors' boxes are not.</summary>

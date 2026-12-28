@@ -15,6 +15,8 @@
   var MENU_CLASS = 'pb-menu-btn';
   var PACK_CLASS = 'pb-pack-btn';
   var STYLE_ID = 'pb-style';
+  // The name the Toolkit's UI size setting knows this window by.
+  var UI_SIZE_NAME = 'PackageBank';
   var SHOP_STYLE_ID = 'pb-shop-style';
   var SHOP_BANK_ID = 'pb-shop-bank';
   var SHOP_BUTTON_CLASS = 'pb-bank-btn';
@@ -33,7 +35,11 @@
     noSpotNote: 'No free package spot in the yard. Install, refund or bank a package to make room, then take one out.',
     emptyHome: 'No packages in the yard.', emptyHomeHint: 'Packages you buy in the build shop land here.',
     emptyBank: 'The bank is empty.', emptyBankHint: 'Press Bank on a package in the yard to store it here.',
-    emptyShelf: 'Nothing from the {0} shelf here.', showing: 'Showing {0} only', showAll: 'Show all',
+    emptyShelf: 'Nothing from the {0} shelf here.',
+    find: 'Search packages', all: 'All', yardCount: '{0} in the yard', bankAll: 'Bank all', takeAll: 'Take out all',
+    noMatch: 'Nothing matches.', noDetails: "A package's details show here.", refund: 'Refund',
+    refundFor: 'Refund {0}', spot: 'Build spot', power: 'Power', perTick: '{0} per 10 min', storage: 'Storage',
+    slots: '{0} slots', color: 'Color', look: 'Look',
     escClose: 'Esc to close', packUp: 'Pack up', holdsItems: 'Empty it first: it still holds items',
     losesAnimals: 'Take the animals and eggs out first', losesUpgrades: 'Its upgrades would be lost',
     losesDogHome: "Your dog's only doghouse: place another one first",
@@ -41,16 +47,11 @@
     packToBank: 'Goes into the bank: the yard has no free package spot',
     storyWarn: 'The story uses this. Install it again if the story gets stuck.'
   };
-  // Arrows for Bank and Take out, and the warning sign of the no-spot notice, on the same 24-unit grid.
-  var ARROW_IN_PATH = 'M4 11h11.2l-4.6-4.6L12 5l7 7-7 7-1.4-1.4 4.6-4.6H4z';
-  var ARROW_OUT_PATH = 'M20 11H8.8l4.6-4.6L12 5l-7 7 7 7 1.4-1.4L8.8 13H20z';
-  var WARN_PATH = 'M12 2 1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z';
-  // A shelf with more places than this draws one bar instead of a pip per place.
-  var PIP_LIMIT = 12;
 
-  // filter: the shelf key both lists are narrowed to, or null for all of them.
+  // filter: the shelf key both lists are narrowed to, or null for all of them. find: what the search box narrows them to.
+  // pick: the row the details are about, as { side, kind }.
   // menu: the click menu on a yard package, pack: the click menu on a placed piece of furniture.
-  var state = { data: emptyData(), isOpen: false, isLive: false, shop: null, menu: null, pack: null, filter: null };
+  var state = { data: emptyData(), isOpen: false, isLive: false, shop: null, menu: null, pack: null, filter: null, find: '', pick: null };
   var ui = null;
   var isBusy = false;
   var busyTimer = 0;
@@ -133,188 +134,11 @@
     return node;
   }
 
-  // The warm gold look the newer mod panels share: a brown plate with a gold hairline, gold section heads and quiet
-  // gold-outline buttons.
-  var CSS = [
-    '#pb-root{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;background:rgba(10,6,2,.45);font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:#f0e8d8;user-select:none}',
-    '#pb-root *{box-sizing:border-box}',
-    '.pb-plate{position:relative;width:min(1180px,94vw);height:min(800px,88vh);display:flex;flex-direction:column;gap:16px;padding:22px 24px 16px;border-radius:4px;border:1px solid rgba(220,188,120,.28);background:radial-gradient(ellipse at 15% 0%,rgba(150,100,40,.30),transparent 55%),linear-gradient(180deg,#3a3129 0%,#2b241d 55%,#241e18 100%);box-shadow:0 30px 90px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,230,180,.08)}',
-    '.pb-plate::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent 10%,#FFC83A 50%,transparent 90%);opacity:.6}',
-    '.pb-head{display:flex;align-items:center;gap:16px}',
-    '.pb-logo{width:44px;height:44px;flex:none;border-radius:4px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#ffd25a,#e8a91c);box-shadow:0 0 14px rgba(255,200,58,.25)}',
-    '.pb-logo svg{width:26px;height:26px;fill:#3a2a10}',
-    '.pb-title{flex:1;min-width:0;font-size:26px;letter-spacing:6px;text-transform:uppercase;color:#fff;line-height:1.1}',
-    '.pb-sub{font-size:13px;letter-spacing:.5px;text-transform:none;color:#a89a82;margin-top:3px}',
-    '.pb-x{width:34px;height:34px;flex:none;padding:0;border-radius:4px;border:1px solid rgba(220,188,120,.20);background:rgba(255,240,210,.05);color:#cbbfa8;font:inherit;font-size:20px;line-height:32px;cursor:pointer}',
-    '.pb-x:hover{border-color:#FFC83A;color:#fff}',
-    '.pb-shelves{display:flex;gap:10px}',
-    '.pb-shelf{flex:1;min-width:0;padding:9px 12px 10px;border-radius:4px;border:1px solid rgba(220,188,120,.11);background:rgba(70,58,44,.55);cursor:pointer;display:flex;flex-direction:column;gap:7px}',
-    '.pb-shelf:hover{border-color:rgba(255,200,58,.45)}',
-    '.pb-shelf.pb-on{border-color:#FFC83A;background:rgba(255,200,58,.12);box-shadow:0 0 12px rgba(255,200,58,.15)}',
-    '.pb-shelf-top{display:flex;align-items:baseline;gap:8px}',
-    '.pb-shelf-name{flex:1;min-width:0;font-size:13px;color:#cbbfa8;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.pb-count{font-size:15px;font-weight:700;color:#FFC83A}',
-    '.pb-cap{font-weight:400;color:#7a6e5a}',
-    '.pb-shelf.pb-full .pb-count{color:#ff9d86}',
-    '.pb-pips{display:flex;gap:3px;height:6px}',
-    '.pb-pip{flex:1;border-radius:2px;background:rgba(255,240,210,.09)}',
-    '.pb-pip.pb-fill{background:#FFC83A;box-shadow:0 0 6px rgba(255,200,58,.3)}',
-    '.pb-shelf.pb-full .pb-pip.pb-fill{background:#e0674f;box-shadow:none}',
-    '.pb-nolimit{font-size:12px;color:#7a6e5a;height:6px;line-height:6px}',
-    '.pb-cols{flex:1;min-height:0;display:flex;gap:16px}',
-    '.pb-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}',
-    '.pb-sect{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#FFC83A;text-shadow:0 0 12px rgba(255,200,58,.35);padding:2px 2px 0}',
-    '.pb-sect::before{content:"";width:4px;height:16px;background:#FFC83A;box-shadow:0 0 8px rgba(255,200,58,.35)}',
-    '.pb-sect-n{color:#fff;text-shadow:none}',
-    '.pb-spots{margin-left:auto;font-size:13px;font-weight:400;letter-spacing:0;text-transform:none;color:#a89a82;text-shadow:none}',
-    '.pb-spots.pb-bad{color:#ff9d86}',
-    '.pb-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding:8px;border-radius:4px;border:1px solid rgba(220,188,120,.20);background:linear-gradient(180deg,rgba(58,48,38,.75),rgba(44,36,28,.75))}',
-    '.pb-list::-webkit-scrollbar{width:6px}',
-    '.pb-list::-webkit-scrollbar-thumb{background:rgba(255,200,58,.35);border-radius:3px}',
-    '.pb-grp{flex:none;display:flex;align-items:center;gap:8px;padding:6px 4px 1px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#a89a82}',
-    '.pb-grp::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(220,188,120,.20),transparent)}',
-    '.pb-grp-why{order:2;letter-spacing:0;text-transform:none;color:#ff9d86}',
-    '.pb-grp:first-child{padding-top:0}',
-    '.pb-row{flex:none;display:flex;align-items:center;gap:12px;padding:5px 10px 5px 6px;border-radius:4px;background:rgba(70,58,44,.55);border:1px solid rgba(220,188,120,.11)}',
-    '.pb-row:hover{background:rgba(84,70,52,.7);border-color:rgba(255,200,58,.3)}',
-    '.pb-icon{flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:4px;background:rgba(20,14,8,.45);border:1px solid rgba(220,188,120,.11);overflow:hidden;color:#cbbfa8;font-weight:600;font-size:17px}',
-    '.pb-icon img{width:100%;height:100%;object-fit:contain}',
-    '.pb-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}',
-    '.pb-name{font-size:15px;font-weight:600;color:#f0e8d8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-    '.pb-meta{display:flex;gap:8px;align-items:center;font-size:12px;color:#7a6e5a}',
-    '.pb-why{color:#a89a82}',
-    '.pb-tag{padding:1px 6px;border-radius:3px;background:rgba(255,200,58,.12);color:#e9c46a}',
-    '.pb-row.pb-off .pb-icon{opacity:.55}',
-    '.pb-row.pb-off .pb-name{color:#a89a82}',
-    '.pb-btn{flex:none;font:inherit;font-size:13px;font-weight:600;min-width:92px;padding:7px 14px;border-radius:4px;border:1px solid rgba(255,200,58,.55);background:rgba(255,200,58,.1);color:#FFC83A;cursor:pointer;white-space:nowrap;display:inline-flex;gap:6px;align-items:center;justify-content:center}',
-    '.pb-btn svg{width:14px;height:14px;fill:currentColor}',
-    '.pb-btn:hover:not(:disabled){background:rgba(255,200,58,.2);border-color:#FFC83A}',
-    '.pb-btn:disabled{color:#7a6e5a;border-color:rgba(220,188,120,.11);background:rgba(255,240,210,.03);cursor:default}',
-    '.pb-notice{flex:none;display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:4px;border:1px solid rgba(224,103,79,.45);background:rgba(150,52,30,.18);font-size:13px;color:#f3c9b8}',
-    '.pb-notice svg{width:18px;height:18px;fill:#ff9d86;flex:none}',
-    '.pb-empty{margin:auto;text-align:center;color:#a89a82;font-size:14px;line-height:1.6;padding:30px}',
-    '.pb-empty-head{color:#cbbfa8;font-size:16px;margin-bottom:4px}',
-    '.pb-foot{display:flex;align-items:center;gap:14px;font-size:13px;color:#a89a82;border-top:1px solid rgba(220,188,120,.11);padding-top:11px}',
-    '.pb-status{flex:1;min-width:0;color:#cbbfa8}',
-    '.pb-filter{color:#cbbfa8}',
-    '.pb-show-all{color:#FFC83A;cursor:pointer;text-decoration:underline;margin-left:8px}'
-  ].join('\n');
-
-  function build() {
-    if (ui && document.body.contains(ui.root)) return;
-
-    addStyle();
-
-    var root = el('div');
-    root.id = 'pb-root';
-    var plate = el('div', 'pb-plate');
-    var head = el('div', 'pb-head');
-    var logo = el('div', 'pb-logo');
-    var title = el('div', 'pb-title');
-    var titleText = el('div', null, say('title'));
-    var sub = el('div', 'pb-sub');
-    logo.appendChild(svgIcon(document, null, BOX_PATH));
-    title.appendChild(titleText);
-    title.appendChild(sub);
-    head.appendChild(logo);
-    head.appendChild(title);
-    head.appendChild(button(document, '\u00d7', 'close', null, true, 'pb-x'));
-
-    var shelves = el('div', 'pb-shelves');
-    var cols = el('div', 'pb-cols');
-    var yard = column(cols);
-    var bank = column(cols);
-    var spots = el('span', 'pb-spots');
-    bank.head.appendChild(spots);
-
-    var foot = el('div', 'pb-foot');
-    var status = el('div', 'pb-status');
-    var filter = el('div', 'pb-filter');
-    var keys = el('div');
-    foot.appendChild(status);
-    foot.appendChild(filter);
-    foot.appendChild(keys);
-
-    plate.appendChild(head);
-    plate.appendChild(shelves);
-    plate.appendChild(cols);
-    plate.appendChild(foot);
-    root.appendChild(plate);
-
-    document.body.appendChild(root);
-
-    // Drawn at the player's UI size (Exiled's Toolkit). The full-screen mask always fills the screen, so the panel on
-    // it is what must fit.
-    withToolkit(function (api) { api.size(root, { mod: 'PackageBank', fit: plate }); });
-
-    root.addEventListener('click', onClick);
-    // Clicks inside the plate must not reach the game pages underneath; the mask itself closes nothing on purpose.
-    root.addEventListener('mousedown', function (e) { e.stopPropagation(); });
-    root.addEventListener('error', swapBrokenIcon, true);
-
-    ui = {
-      root: root, title: titleText, sub: sub, shelves: shelves, spots: spots, homeTitle: yard.title, homeCount: yard.count,
-      bankTitle: bank.title, bankCount: bank.count, homeList: yard.list, bankList: bank.list, status: status,
-      filter: filter, keys: keys
-    };
-  }
-
-  // A column's gold heading (its title and count) over its list.
-  function column(cols) {
-    var col = el('div', 'pb-col');
-    var head = el('div', 'pb-sect');
-    var title = el('span');
-    var count = el('span', 'pb-sect-n');
-    var list = el('div', 'pb-list');
-    head.appendChild(title);
-    head.appendChild(count);
-    col.appendChild(head);
-    col.appendChild(list);
-    cols.appendChild(col);
-
-    return { head: head, title: title, count: count, list: list };
-  }
-
   // A broken icon path swaps to the first-letter placeholder; error events do not bubble, so this listens in capture.
   function swapBrokenIcon(e) {
     var img = e.target;
 
     if (img && img.tagName === 'IMG' && img.parentNode) img.parentNode.textContent = img.getAttribute('data-letter') || '?';
-  }
-
-  // The style outlives a lost panel root; the Toolkit keeps one copy per id, so a rebuild does not stack another.
-  function addStyle() {
-    withToolkit(function (api) { api.addStyle(document, STYLE_ID, CSS); });
-  }
-
-  function onClick(e) {
-    var target = e.target.closest('[data-act]');
-
-    if (!target) return;
-
-    e.stopPropagation();
-
-    if (target.disabled) return;
-
-    var act = target.getAttribute('data-act');
-    var args = target.getAttribute('data-args');
-
-    // The shelf filter lives in the page alone; the plugin never hears of it.
-    if (act === 'filter' || act === 'showall') {
-      state.filter = act === 'filter' && state.filter !== args ? args : null;
-      render();
-
-      return;
-    }
-
-    // Closing the panel gets no status line back, so it must not hold the buttons busy.
-    if (act === 'close') {
-      send(act);
-
-      return;
-    }
-
-    sendAction(args ? act + '|' + args : act);
   }
 
   function icon(doc, item, className) {
@@ -341,254 +165,556 @@
     return href.slice(0, href.lastIndexOf('/') + 1) + path;
   }
 
-  // Every card, row, heading and note the last render drew, by a key made of everything it was drawn from, so a new
-  // view reuses what did not change and builds only what did. New words (a switch of the game's language) drop them all.
-  var drawn = { words: null, nodes: {} };
-  var drawing = null;
+  // ===== The window =====
 
-  function keyed(key, build) {
-    var node = drawn.nodes[key] || build();
+  function look() {
+    return window.ExiledLook;
+  }
 
-    drawing[key] = node;
+  function put(parent) {
+    for (var i = 1; i < arguments.length; i++) {
+      if (arguments[i]) parent.appendChild(arguments[i]);
+    }
+
+    return parent;
+  }
+
+  function write(node, content) {
+    look().text(node, content);
 
     return node;
   }
 
-  // Puts exactly these nodes in the parent, in this order, moving only the ones out of place. The list is never
-  // emptied on the way, so its scroll position stays where the player left it.
-  function fill(parent, nodes) {
-    var kept = new Set(nodes);
+  // Words that stay the same until the game's language changes. drawWords writes them.
+  function word(node, key) {
+    ui.words.push([node, key]);
 
-    for (var child = parent.firstChild; child; ) {
-      var next = child.nextSibling;
+    return node;
+  }
 
-      if (!kept.has(child)) parent.removeChild(child);
-
-      child = next;
-    }
-
-    var at = parent.firstChild;
-
-    nodes.forEach(function (node) {
-      if (node === at) at = at.nextSibling;
-      else parent.insertBefore(node, at);
+  function drawWords() {
+    ui.words.forEach(function (pair) {
+      if (pair[0].tagName === 'INPUT') look().attr(pair[0], 'placeholder', say(pair[1]));
+      else write(pair[0], say(pair[1]));
     });
   }
 
-  // Writing the same text again still swaps the text node, so it is left alone when it is already right.
-  function setText(node, text) {
-    if (node.textContent !== text) node.textContent = text;
+  function act(node, action, args) {
+    look().attr(node, 'data-act', action);
+    look().attr(node, 'data-args', args);
+
+    return node;
+  }
+
+  // An icon in a box of a fixed size. Without a picture, or with a broken one, the box shows the name's first letter.
+  function pic(size) {
+    var node = el('span', 'pb-pic ' + size);
+
+    node.pbSize = size;
+    node.pbImg = node.appendChild(el('img'));
+
+    return node;
+  }
+
+  // Drawn again only for another picture, so one found broken stays a letter.
+  function drawPic(node, item) {
+    var is = (item.icon || '') + '|' + item.name;
+
+    if (node.pbIs === is) return;
+
+    node.pbIs = is;
+    look().cls(node, 'pb-pic ' + node.pbSize + (item.icon ? '' : ' none'));
+    look().attr(node, 'data-letter', String(item.name || '?').charAt(0).toUpperCase());
+    look().img(node.pbImg, item.icon || '');
+  }
+
+  function onBrokenPicture(e) {
+    var box = e.target && e.target.tagName === 'IMG' && e.target.parentNode;
+
+    if (box && box.pbSize) look().cls(box, 'pb-pic ' + box.pbSize + ' none');
+  }
+
+  var CSS = [
+    '#pb-root{z-index:2147483000}',
+    '.pb-win{width:min(1400px,96vw);height:min(800px,92vh)}',
+    '.pb-logo{color:#ffc933}.pb-logo svg{fill:currentColor}',
+    '.pb-pic{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;color:#a9a196;font-weight:700}',
+    '.pb-pic img{width:100%;height:100%;object-fit:contain}',
+    '.pb-pic.none img{display:none}',
+    '.pb-pic.none::after{content:attr(data-letter)}',
+    '.p46{width:46px;height:46px;font-size:20px}.p96{width:96px;height:96px;font-size:36px}',
+    '.pb-grow{flex:1;min-width:0}',
+    // The shelves
+    '.pb-left{width:250px}',
+    '.pb-left .ex-find{flex:none;margin:0 0 10px}',
+    '.pb-clear{min-width:22px;height:22px;padding:0;border-radius:6px;font-size:12px}',
+    '.pb-shelf{display:block;width:100%;height:auto;padding:9px 12px;margin-bottom:4px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}',
+    '.pb-shelf:hover{background:#ffffff0d}.pb-shelf.on{background:#51442f}',
+    '.pb-shelf div{display:flex;align-items:baseline;gap:8px}',
+    '.pb-shelf div span{flex:1;min-width:0}.pb-shelf b{font-size:15px}.pb-shelf small{color:#a9a196;font-size:12px}',
+    '.pb-shelf .ex-bar{display:block;height:6px;margin-top:6px}',
+    '.pb-shelf.full b{color:#ff8a78}',
+    // The yard and the bank
+    '.pb-yard{border-right:1px solid #ffffff1c}',
+    '.pb-col>.ex-h{flex:none;min-height:32px}',
+    '.pb-col .ex-scroll{padding-bottom:12px}',
+    '.pb-warn{flex:none;margin-bottom:8px;padding:8px 10px;border-radius:8px;background:#443417;color:#ffe2ad}',
+    '.pb-group{margin-bottom:12px}.pb-group .ex-h{margin-bottom:6px}',
+    '.pb-group .ex-row{min-height:60px;margin-bottom:4px;contain:content}.pb-group .ex-row.on{background:#51442f}',
+    '.pb-group .ex-two>*{white-space:normal}',
+    '.pb-line{display:flex;flex-wrap:wrap;column-gap:10px}.pb-line span:empty{display:none}',
+    '.pb-dot{display:inline-block;flex:none;align-self:center;width:12px;height:12px;margin-right:-5px;border-radius:50%;border:1px solid #ffffff55}',
+    '.pb-n{flex:none;font-size:15px}',
+    '.pb-empty b,.pb-empty span{display:block}',
+    // The picked package
+    '.pb-det{width:330px;padding:14px 8px 0 14px}',
+    '.pb-det .ex-scroll{display:flex;flex-direction:column;gap:12px;padding-bottom:12px}.pb-det .ex-scroll>*{flex:none}',
+    '.pb-top{display:flex;align-items:center;gap:12px}',
+    '.pb-top .ex-name{white-space:normal}',
+    '.pb-des{color:#cfc7ba;line-height:1.45}',
+    '.pb-fact{display:flex;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid #ffffff12}',
+    '.pb-fact span{flex:none;color:#a9a196}.pb-fact b{flex:1;min-width:0;text-align:right;font-weight:400}',
+    '.pb-fact .pb-dot{margin:0 -4px 0 0}',
+    '.pb-do{display:flex;flex-direction:column;gap:6px}.pb-do button{width:100%}'
+  ].join('\n');
+
+  // Rows drawn at first and added each time a list is scrolled near its end.
+  var ROW_STEP = 40;
+
+  function build() {
+    if (ui && document.body.contains(ui.root)) return;
+
+    var root = el('div', 'ex-ui ex-mask');
+
+    root.id = 'pb-root';
+    root.style.display = 'none';
+    ui = { root: root, win: el('div', 'ex-win pb-win unity-interactive'), sub: el('div', 'ex-sub'), spots: el('span', 'ex-fig pb-spots'), status: el('div', 'ex-say'), words: [], seenWords: null };
+
+    put(ui.win,
+      put(el('div', 'ex-head'), put(el('div', 'ex-logo pb-logo'), svgIcon(document, '', BOX_PATH)), put(el('div'), word(el('div', 'ex-title'), 'title'), ui.sub),
+        el('div', 'ex-gap'), ui.spots, act(el('button', 'ex-x', 'X'), 'close')),
+      put(el('div', 'ex-cols'), buildLeft(), buildList('home', 'pb-yard', 'inYard', 'bankAll'), buildList('bank', '', 'inBankTitle', 'takeAll'), buildDetails()),
+      put(el('div', 'ex-foot'), ui.status, el('div', 'ex-gap'), word(el('span', 'ex-soft'), 'escClose')));
+    root.appendChild(ui.win);
+    document.body.appendChild(root);
+
+    root.addEventListener('click', onClick);
+    root.addEventListener('input', onInput);
+    // Clicks inside the window must not reach the game pages underneath; the mask itself closes nothing on purpose.
+    root.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+    // Error events do not bubble, so they are caught on the way down.
+    root.addEventListener('error', onBrokenPicture, true);
+
+    if (etk) dressWindow();
+  }
+
+  // The window's style, and the player's UI size from the Toolkit. The full-screen mask always fills the screen, so the
+  // window on it is what must fit. A window drawn before the Toolkit arrived gets both when it does.
+  function dressWindow() {
+    look().dress(document);
+    etk.addStyle(document, STYLE_ID, CSS);
+    etk.size(ui.root, { mod: UI_SIZE_NAME, fit: ui.win });
+  }
+
+  function buildLeft() {
+    ui.find = word(el('input'), 'find');
+    ui.clear = act(el('button', 'ex-btn pb-clear', 'X'), 'clear');
+    ui.shelves = el('div', 'ex-scroll');
+
+    return put(el('div', 'ex-side pb-left'), put(el('div', 'ex-find'), ui.find, ui.clear), ui.shelves);
+  }
+
+  // side: the view's list this column draws, 'home' or 'bank'.
+  function buildList(side, className, title, all) {
+    var bits = ui[side] = { side: side, count: el('em'), all: el('button', 'ex-btn'), scroll: el('div', 'ex-scroll'), groups: el('div'), empty: el('div', 'ex-note pb-empty'), shown: ROW_STEP };
+    var warn = side === 'bank' ? ui.noSpot = word(el('div', 'pb-warn'), 'noSpotNote') : null;
+
+    word(bits.all, all);
+    act(bits.all, 'all', side);
+    put(bits.empty, bits.emptyLine = el('b'), bits.emptyHint = el('span'));
+    put(bits.scroll, bits.groups, bits.empty);
+    bits.grow = look().grow(bits.scroll, function () { moreRows(bits); });
+
+    return put(el('div', 'ex-main pb-col ' + className), put(el('div', 'ex-h'), word(el('span'), title), bits.count, el('i', 'pb-grow'), bits.all), warn, bits.scroll);
+  }
+
+  function buildDetails() {
+    var bits = ui.det = {
+      top: el('div', 'pb-top'), pic: pic('p96'), name: el('div', 'ex-name'), shelf: el('div', 'ex-soft'), des: el('div', 'pb-des'), facts: el('div'),
+      why: el('div', 'pb-warn'), acts: el('div', 'pb-do'), one: el('button', 'ex-go'), all: el('button', 'ex-btn'), none: el('div', 'ex-note')
+    };
+
+    word(bits.none, 'noDetails');
+    put(bits.top, bits.pic, put(el('div', 'pb-grow'), bits.name, bits.shelf));
+    put(bits.acts, bits.one, bits.all);
+
+    return put(el('div', 'ex-det pb-det'), put(el('div', 'ex-scroll'), bits.none, bits.top, bits.acts, bits.why, bits.des, bits.facts));
+  }
+
+  // What the window does by itself. The plugin never hears of these.
+  var LOCAL = {
+    shelf: function (key) {
+      state.filter = key && state.filter !== key ? key : null;
+      restart();
+    },
+    clear: function () {
+      ui.find.value = '';
+      search('');
+    },
+    pick: function (args) {
+      var at = args.indexOf(':');
+
+      state.pick = { side: args.slice(0, at), kind: args.slice(at + 1) };
+      render();
+    }
+  };
+
+  function onClick(e) {
+    var target = e.target.closest('[data-act]');
+
+    if (!target) return;
+
+    e.stopPropagation();
+
+    if (target.disabled) return;
+
+    var action = target.getAttribute('data-act');
+    var args = target.getAttribute('data-args');
+
+    if (LOCAL[action]) LOCAL[action](args);
+    // Closing the window gets no status line back, so it must not hold the buttons busy.
+    else if (action === 'close') send(action);
+    else if (action === 'all') moveAll(args, movable(args));
+    else if (action === 'group') moveAll(args, ui.picked.items);
+    else sendAction(args ? action + '|' + args : action);
+  }
+
+  function onInput(e) {
+    if (e.target === ui.find) search(ui.find.value);
+  }
+
+  function search(text) {
+    state.find = text.trim().toLowerCase();
+    restart();
+  }
+
+  function restart() {
+    ui.home.shown = ui.bank.shown = ROW_STEP;
+    ui.home.scroll.scrollTop = ui.bank.scroll.scrollTop = 0;
+    render();
+  }
+
+  function moreRows(bits) {
+    if (bits.shown >= bits.total) return;
+
+    bits.shown += ROW_STEP;
+    drawList(bits);
+    bits.grow.again();
+  }
+
+  function idOf(item) {
+    return item.id !== undefined ? item.id : item.slot;
+  }
+
+  // One message for the lot; the plugin moves them one a frame and answers with one line.
+  function moveAll(side, items) {
+    if (items.length) sendAction((side === 'home' ? 'storeall|' : 'takeall|') + items.map(idOf).join(','));
+  }
+
+  // What a list's button above it moves: everything the shelf and the search leave in that can go.
+  function movable(side) {
+    var items = [];
+
+    ui[side].groups.pbShelves.forEach(function (shelf) {
+      shelf.rows.forEach(function (row) { if (!row.why) items = items.concat(row.items); });
+    });
+
+    return items;
+  }
+
+  // Packages that are the same in every way the player can tell share a row. The part before the reason is the same in
+  // the yard and in the bank, so a package stays picked when it moves.
+  function kindOf(item) {
+    return [item.cfg, item.hex || '', item.look || '', item.looted ? 1 : 0, item.refund == null ? '' : item.refund].join('/');
+  }
+
+  function whyOf(side, item) {
+    return side === 'home' ? item.why : state.data.takeWhy;
+  }
+
+  function sortOut(side) {
+    var byShelf = {};
+    var rows = {};
+
+    state.data[side].forEach(function (item) {
+      if (state.filter && item.size !== state.filter) return;
+      if (state.find && String(item.name).toLowerCase().indexOf(state.find) < 0) return;
+
+      var kind = kindOf(item);
+      var why = whyOf(side, item) || '';
+      var key = side + ':' + kind + ':' + why;
+
+      if (rows[key]) {
+        rows[key].items.push(item);
+
+        return;
+      }
+
+      rows[key] = { key: key, side: side, kind: kind, why: why, item: item, items: [item] };
+      (byShelf[item.size] = byShelf[item.size] || []).push(rows[key]);
+    });
+
+    // A piece on no shelf (it can't be banked) goes last.
+    return state.data.sizes.map(function (size) { return size.key; }).concat(['null']).filter(function (key) { return byShelf[key]; }).map(function (key) {
+      return { key: key, rows: byShelf[key] };
+    });
   }
 
   function render() {
+    if (ui.seenWords !== window.__slpkgbankWords || !ui.hasWords) {
+      ui.seenWords = window.__slpkgbankWords;
+      ui.hasWords = true;
+      drawWords();
+    }
+
     var data = state.data;
-    var words = window.__slpkgbankWords || ENGLISH;
 
-    if (state.filter && !sizeOf(state.filter)) state.filter = null;
+    write(ui.sub, say('counts', data.home.length, data.bank.length));
+    write(ui.spots, say('spotsFree', data.spots));
+    look().cls(ui.spots, 'ex-fig pb-spots' + (data.spots > 0 ? '' : ' ex-bad'));
+    look().show(ui.noSpot, data.takeWhy === 'noSpot' && data.bank.length > 0);
+    look().show(ui.clear, state.find !== '');
+    drawShelves();
+    ui.home.groups.pbShelves = sortOut('home');
+    ui.bank.groups.pbShelves = sortOut('bank');
+    ui.picked = findPicked();
 
-    if (drawn.words !== words) drawn = { words: words, nodes: {} };
+    ['home', 'bank'].forEach(function (side) {
+      drawList(ui[side]);
+      look().off(ui[side].all, movable(side).length === 0);
+    });
 
-    drawing = {};
-    setText(ui.title, say('title'));
-    setText(ui.sub, say('counts', data.home.length, data.bank.length));
-    renderShelves(data);
-    setText(ui.homeTitle, say('inYard'));
-    setText(ui.homeCount, String(data.home.length));
-    setText(ui.bankTitle, say('inBankTitle'));
-    setText(ui.bankCount, String(data.bank.length));
-    setText(ui.spots, say('spotsFree', data.spots));
-    ui.spots.className = 'pb-spots' + (data.spots > 0 ? '' : ' pb-bad');
-    renderList('h', ui.homeList, data.home, homeRow, homeNote, null, 'emptyHome', 'emptyHomeHint');
-    renderList('b', ui.bankList, data.bank, bankRow, null, data.takeWhy && data.bank.length > 0 ? data.takeWhy : null, 'emptyBank', 'emptyBankHint');
-    renderFilter();
-    setText(ui.keys, say('escClose'));
-    drawn.nodes = drawing;
-    drawing = null;
+    drawDetails();
   }
 
   function sizeOf(key) {
-    return state.data.sizes.filter(function (size) { return size.key === key; })[0] || null;
+    return state.data.sizes.filter(function (size) { return size.key === key; })[0];
   }
 
   function isFull(size) {
-    return size != null && size.cap != null && size.used >= size.cap;
+    return !!size && size.cap != null && size.used >= size.cap;
   }
 
-  // One card per shelf with a pip for each banked package. A press shows only that shelf in both lists; a second
-  // press shows everything again.
-  function renderShelves(data) {
-    fill(ui.shelves, data.sizes.map(function (size) {
-      return keyed('s|' + JSON.stringify(size) + '|' + (state.filter === size.key), function () { return shelfCard(size); });
-    }));
+  function drawShelves() {
+    var inYard = {};
+
+    state.data.home.forEach(function (item) { inYard[item.size] = (inYard[item.size] || 0) + 1; });
+    look().list(ui.shelves, [{ key: '', used: state.data.bank.length, cap: null, yard: state.data.home.length }].concat(state.data.sizes), function (size) { return size.key; }, makeShelf, function (node, size) {
+      var bits = node.pbBits;
+
+      look().cls(node, 'pb-shelf' + ((state.filter || '') === size.key ? ' on' : '') + (isFull(size) ? ' full' : ''));
+      act(node, 'shelf', size.key);
+      write(bits.name, say(size.key || 'all'));
+      write(bits.used, size.cap == null ? size.used : size.used + ' / ' + size.cap);
+      write(bits.yard, say('yardCount', size.key ? inYard[size.key] || 0 : size.yard));
+      write(bits.limit, size.key && size.cap == null ? say('noLimit') : '');
+      look().show(bits.bar, size.cap != null);
+      look().cls(bits.bar, 'ex-bar' + (isFull(size) ? ' bad' : ''));
+
+      if (size.cap != null) look().bar(bits.bar, size.cap > 0 ? size.used / size.cap : 1);
+    });
   }
 
-  function shelfCard(size) {
-    var card = el('div', 'pb-shelf' + (state.filter === size.key ? ' pb-on' : '') + (isFull(size) ? ' pb-full' : ''));
-    var top = el('div', 'pb-shelf-top');
-    var count = el('span', 'pb-count', String(size.used));
-    card.setAttribute('data-act', 'filter');
-    card.setAttribute('data-args', size.key);
-    top.appendChild(el('span', 'pb-shelf-name', say(size.key)));
+  function makeShelf() {
+    var node = el('button');
+    var bits = node.pbBits = { name: el('span'), used: el('b'), yard: el('span'), limit: el('small'), bar: el('div', 'ex-bar') };
 
-    if (size.cap != null) count.appendChild(el('span', 'pb-cap', ' / ' + size.cap));
+    bits.bar.appendChild(el('i'));
 
-    top.appendChild(count);
-    card.appendChild(top);
-    card.appendChild(meter(size));
-
-    return card;
+    return put(node, put(el('div'), bits.name, bits.used), put(el('small'), put(el('div'), bits.yard, bits.limit)), bits.bar);
   }
 
-  function meter(size) {
-    if (size.cap == null) return el('div', 'pb-nolimit', say('noLimit'));
+  function drawList(bits) {
+    var left = bits.shown;
+    var count = 0;
+    var total = 0;
+    var shelves = [];
 
-    var pips = el('div', 'pb-pips');
+    bits.groups.pbShelves.forEach(function (shelf) {
+      var packages = 0;
 
-    if (size.cap > PIP_LIMIT) {
-      pips.appendChild(pip(true, size.used));
-      pips.appendChild(pip(false, Math.max(size.cap - size.used, 0)));
+      shelf.rows.forEach(function (row) { packages += row.items.length; });
+      count += packages;
+      total += shelf.rows.length;
 
-      return pips;
-    }
+      if (left > 0) shelves.push({ side: bits.side, key: shelf.key, count: packages, rows: shelf.rows.slice(0, left) });
 
-    for (var i = 0; i < size.cap; i++) pips.appendChild(pip(i < size.used, 1));
-
-    return pips;
-  }
-
-  function pip(isFilled, flex) {
-    var node = el('span', 'pb-pip' + (isFilled ? ' pb-fill' : ''));
-    node.style.flex = String(flex);
-
-    return node;
-  }
-
-  function renderFilter() {
-    ui.filter.textContent = '';
-
-    if (!state.filter) return;
-
-    var all = el('span', 'pb-show-all', say('showAll'));
-    all.setAttribute('data-act', 'showall');
-    ui.filter.appendChild(el('span', null, say('showing', say(state.filter))));
-    ui.filter.appendChild(all);
-  }
-
-  // Both lists are grouped by shelf, in the shelf cards' order, so no row needs its own size badge.
-  // A row's key is the list it is in, its item as the view sent it, and what else its look depends on (rowKey).
-  function renderList(prefix, list, items, row, groupNote, noticeWhy, emptyKey, hintKey) {
-    if (items.length === 0) {
-      fill(list, [keyed(prefix + '|empty', function () { return empty(say(emptyKey), say(hintKey)); })]);
-
-      return;
-    }
-
-    var nodes = [];
-
-    if (noticeWhy) nodes.push(keyed(prefix + '|notice|' + noticeWhy, function () { return bankNotice(noticeWhy); }));
-
-    groupKeys(items).forEach(function (key) {
-      if (state.filter && key !== state.filter) return;
-
-      var group = items.filter(function (item) { return item.size === key; });
-      var note = groupNote ? groupNote(key) : '';
-
-      nodes.push(keyed(prefix + '|group|' + key + '|' + note, function () { return groupTitle(key, note); }));
-      group.forEach(function (item) {
-        nodes.push(keyed(prefix + '|row|' + JSON.stringify(item) + '|' + rowKey(item), function () { return row(item); }));
-      });
+      left -= shelf.rows.length;
     });
 
-    if (nodes.length === (noticeWhy ? 1 : 0)) nodes.push(keyed(prefix + '|none|' + state.filter, function () { return empty(say('emptyShelf', say(state.filter)), null); }));
+    bits.total = total;
+    write(bits.count, count);
+    look().list(bits.groups, shelves, function (shelf) { return shelf.key; }, makeGroup, drawGroup);
+    look().show(bits.empty, count === 0);
 
-    fill(list, nodes);
+    if (count === 0) drawEmpty(bits);
   }
 
-  // The rest of what a row is drawn from: a yard row hides its reason under a full shelf's note, a bank row is greyed
-  // with no free spot.
-  function rowKey(item) {
-    return isFull(sizeOf(item.size)) + '|' + state.data.takeWhy;
+  function drawEmpty(bits) {
+    var isHome = bits.side === 'home';
+    var isBare = state.data[bits.side].length === 0;
+
+    write(bits.emptyLine, isBare ? say(isHome ? 'emptyHome' : 'emptyBank') : state.find ? say('noMatch') : say('emptyShelf', say(state.filter)));
+    write(bits.emptyHint, isBare ? say(isHome ? 'emptyHomeHint' : 'emptyBankHint') : '');
   }
 
-  function groupTitle(key, note) {
-    var title = el('div', 'pb-grp', key ? say(key) : '');
+  function makeGroup() {
+    var node = el('div', 'pb-group');
+    var bits = node.pbBits = { name: el('span'), count: el('em', 'pb-grow'), full: el('em', 'ex-bad'), rows: el('div') };
 
-    if (note) title.appendChild(el('span', 'pb-grp-why', note));
-
-    return title;
+    return put(node, put(el('div', 'ex-h'), bits.name, bits.count, bits.full), bits.rows);
   }
 
-  // The view's shelves in its order, then any shelf a package names that the view does not list, so nothing is hidden.
-  function groupKeys(items) {
-    var keys = state.data.sizes.map(function (size) { return size.key; });
+  function drawGroup(node, shelf) {
+    var bits = node.pbBits;
 
-    items.forEach(function (item) {
-      if (keys.indexOf(item.size) < 0) keys.push(item.size);
-    });
-
-    return keys.filter(function (key) { return items.some(function (item) { return item.size === key; }); });
+    write(bits.name, say(shelf.key === 'null' ? 'notBankable' : shelf.key));
+    write(bits.count, shelf.count);
+    write(bits.full, shelf.side === 'home' && isFull(sizeOf(shelf.key)) ? say('shelfFull') : '');
+    look().list(bits.rows, shelf.rows, function (row) { return row.key; }, makeRow, drawRow);
   }
 
-  function empty(head, hint) {
-    var node = el('div', 'pb-empty');
-    node.appendChild(el('div', 'pb-empty-head', head));
+  function makeRow() {
+    var node = el('div', 'ex-row act');
+    var bits = node.pbBits = {
+      pic: pic('p46'), name: el('b'), dot: el('i', 'pb-dot'), color: el('span'), look: el('span'), refund: el('span'), why: el('span', 'ex-warn'),
+      count: el('b', 'pb-n'), move: el('button', 'ex-btn')
+    };
 
-    if (hint) node.appendChild(el('div', null, hint));
-
-    return node;
+    return put(node, bits.pic, put(el('div', 'ex-two pb-grow'), bits.name, put(el('small', 'pb-line'), bits.dot, bits.color, bits.look, bits.refund, bits.why)), bits.count, bits.move);
   }
 
-  // A full shelf greys every yard package on it, so its group says so once instead of under every button.
-  function homeNote(key) {
-    return isFull(sizeOf(key)) ? say('shelfFull') : '';
+  // The heading above a full shelf's packages says it is full, and the note above the bank says there is no free spot.
+  // Only a reason of a package's own is worth a line on its row.
+  function drawRow(node, row) {
+    var bits = node.pbBits;
+    var item = row.item;
+
+    look().cls(node, 'ex-row act' + (ui.picked && ui.picked.key === row.key ? ' on' : ''));
+    act(node, 'pick', row.side + ':' + row.kind);
+    drawPic(bits.pic, item);
+    write(bits.name, item.name);
+    look().show(bits.dot, !!item.hex);
+
+    if (item.hex && bits.dot.pbHex !== item.hex) bits.dot.style.background = bits.dot.pbHex = item.hex;
+
+    write(bits.color, item.color || '');
+    write(bits.look, item.look || '');
+    write(bits.refund, refundLine(item));
+    write(bits.why, row.side === 'home' && row.why && row.why !== 'full' && item.size ? say(row.why) : '');
+    write(bits.count, row.items.length > 1 ? 'x' + row.items.length : '');
+    drawMove(bits.move, row, row.items[0]);
   }
 
-  // With no free spot every Take out is greyed for the same reason, so it is said once, above the list.
-  function bankNotice(why) {
-    var node = el('div', 'pb-notice');
-    node.appendChild(svgIcon(document, null, WARN_PATH));
-    node.appendChild(el('span', null, say(why === 'noSpot' ? 'noSpotNote' : why)));
-
-    return node;
+  function refundLine(item) {
+    return item.refund == null ? say('noRefund') : say('refundFor', money(item.refund));
   }
 
-  // The web view draws no hover tips, so a package refused for a reason of its own says why under its name.
-  function homeRow(item) {
-    var isGroupReason = item.why === 'full' && isFull(sizeOf(item.size));
-    var node = button(document, say('bank'), 'store', item.id, !item.why, 'pb-btn');
-    node.appendChild(svgIcon(document, null, ARROW_IN_PATH));
-
-    return packageRow(item, node, isGroupReason ? null : item.why, !!item.why);
+  function money(value) {
+    return '$' + (window.ExiledText ? window.ExiledText.number(value) : value);
   }
 
-  function bankRow(item) {
-    var why = state.data.takeWhy;
-    var node = make(document, 'button', 'pb-btn');
-    node.appendChild(svgIcon(document, null, ARROW_OUT_PATH));
-    node.appendChild(el('span', null, say('takeOut')));
-    node.setAttribute('data-act', 'takeout');
-    node.setAttribute('data-args', String(item.slot));
-
-    if (why) node.disabled = true;
-
-    return packageRow(item, node, null, !!why);
+  function drawMove(node, row, item) {
+    write(node, say(row.side === 'home' ? 'bank' : 'takeOut'));
+    act(node, row.side === 'home' ? 'store' : 'takeout', idOf(item));
+    look().off(node, !!row.why);
   }
 
-  function packageRow(item, action, why, isOff) {
-    var node = el('div', 'pb-row' + (isOff ? ' pb-off' : ''));
-    var main = el('div', 'pb-main');
-    var meta = el('div', 'pb-meta');
-    main.appendChild(el('div', 'pb-name', item.name));
+  // The row the details are about: the one picked, on the other side if it has moved there, else the first there is.
+  function findPicked() {
+    var home = ui.home.groups.pbShelves;
+    var bank = ui.bank.groups.pbShelves;
+    var pick = state.pick;
 
-    if (why) meta.appendChild(el('span', 'pb-why', say(why)));
-    if (item.looted) meta.appendChild(el('span', 'pb-tag', say('noRefund')));
-    if (meta.children.length > 0) main.appendChild(meta);
+    return pick && (rowOf(pick.side === 'home' ? home : bank, pick.kind) || rowOf(pick.side === 'home' ? bank : home, pick.kind)) || rowOf(home, null) || rowOf(bank, null);
+  }
 
-    node.appendChild(icon(document, item, 'pb-icon'));
-    node.appendChild(main);
-    node.appendChild(action);
+  function rowOf(shelves, kind) {
+    for (var i = 0; i < shelves.length; i++) {
+      for (var j = 0; j < shelves[i].rows.length; j++) {
+        if (kind == null || shelves[i].rows[j].kind === kind) return shelves[i].rows[j];
+      }
+    }
 
-    return node;
+    return null;
+  }
+
+  function drawDetails() {
+    var bits = ui.det;
+    var row = ui.picked;
+
+    look().show(bits.none, !row);
+    [bits.top, bits.des, bits.facts, bits.acts].forEach(function (node) { look().show(node, !!row); });
+    look().show(bits.why, !!row && !!row.why);
+
+    if (!row) return;
+
+    var item = row.item;
+    var kind = state.data.kinds && state.data.kinds[item.cfg] || {};
+    var isHome = row.side === 'home';
+
+    drawPic(bits.pic, item);
+    write(bits.name, item.name);
+    write(bits.shelf, say(item.size || 'notBankable'));
+    write(bits.des, kind.des || '');
+    write(bits.why, row.why ? say(row.why) : '');
+    drawMove(bits.one, row, row.items[0]);
+    write(bits.all, say(isHome ? 'bankAll' : 'takeAll'));
+    act(bits.all, 'group', row.side);
+    look().show(bits.all, row.items.length > 1);
+    look().off(bits.all, !!row.why);
+    look().list(bits.facts, factsOf(row, kind), function (fact) { return fact[0]; }, makeFact, drawFact);
+  }
+
+  // [word, value, shade]
+  function factsOf(row, kind) {
+    var item = row.item;
+    var other = row.side === 'home' ? 'bank' : 'home';
+    var here = countOf(row.side, item.cfg);
+    var there = countOf(other, item.cfg);
+
+    return [
+      ['inYard', row.side === 'home' ? here : there],
+      ['inBankTitle', row.side === 'home' ? there : here],
+      ['refund', item.refund == null ? say('noRefund') : money(item.refund)],
+      kind.spot ? ['spot', kind.spot] : null,
+      kind.power ? ['power', say('perTick', kind.power)] : null,
+      kind.cells ? ['storage', say('slots', kind.cells)] : null,
+      item.color ? ['color', item.color, item.hex] : null,
+      item.look ? ['look', item.look] : null
+    ].filter(Boolean);
+  }
+
+  function countOf(side, cfg) {
+    return state.data[side].filter(function (item) { return item.cfg === cfg; }).length;
+  }
+
+  function makeFact() {
+    var node = el('div', 'pb-fact');
+
+    node.pbBits = { name: el('span'), dot: el('i', 'pb-dot'), value: el('b') };
+
+    return put(node, node.pbBits.name, node.pbBits.value, node.pbBits.dot);
+  }
+
+  function drawFact(node, fact) {
+    var bits = node.pbBits;
+
+    write(bits.name, say(fact[0]));
+    write(bits.value, fact[1]);
+    look().show(bits.dot, !!fact[2]);
+
+    if (fact[2] && bits.dot.pbHex !== fact[2]) bits.dot.style.background = bits.dot.pbHex = fact[2];
   }
 
   function open(data) {
@@ -596,9 +722,12 @@
     state.data = data || state.data;
     state.isOpen = true;
     state.filter = null;
-    ui.status.textContent = '';
-    ui.root.style.display = 'flex';
-    render();
+    state.find = '';
+    state.pick = null;
+    ui.find.value = '';
+    look().text(ui.status, '');
+    restart();
+    ui.root.style.display = '';
   }
 
   function setData(data) {
@@ -610,15 +739,18 @@
   function close() {
     state.isOpen = false;
 
-    if (ui) ui.root.style.display = 'none';
+    if (!ui) return;
+
+    ui.find.blur();
+    ui.root.style.display = 'none';
   }
 
   function status(text) {
     build();
     clearBusy();
 
-    // With the panel closed the plugin shows the line as an Exiled's Toolkit toast instead.
-    if (state.isOpen) ui.status.textContent = text;
+    // With the window closed the plugin shows the line as an Exiled's Toolkit toast instead.
+    if (state.isOpen) write(ui.status, text);
   }
 
   // Whether the player is at home in a loaded game: the HUD button is only shown then.
@@ -644,6 +776,9 @@
   // from changed.
   function startWithToolkit(api) {
     etk = api;
+
+    if (ui) dressWindow();
+
     hudButton = etk.addHudButton({
       id: HUD_CLASS, order: DOCK_ORDER, icon: BOX_PATH, title: say('title'), tip: say('tip'), shown: state.isLive,
       pages: /CoreUI[01]\.html/,

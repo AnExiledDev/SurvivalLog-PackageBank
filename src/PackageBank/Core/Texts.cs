@@ -20,6 +20,8 @@ public static class Texts
     public static readonly Phrase Full = new("The bank is full for {0} packages ({1} of {1}).", "仓库的{0}包裹已存满（{1}/{1}）。");
 
     public static readonly Phrase Stored = new("{0} put in the bank.", "{0}已存入仓库。");
+    public static readonly Counted StoredAll = new(new("{0} package put in the bank.", "{0} 个包裹已存入仓库。"), new("{0} packages put in the bank.", "{0} 个包裹已存入仓库。"));
+    public static readonly Counted TakenOutAll = new(new("{0} package taken out of the bank.", "{0} 个包裹已从仓库取出。"), new("{0} packages taken out of the bank.", "{0} 个包裹已从仓库取出。"));
     public static readonly Phrase NoSpot = new("No free package spot at home: install, refund or bank a package first.", "家里没有空的包裹位置：请先安装、退货或存入一个包裹。");
     public static readonly Phrase TakenOut = new("{0} taken out of the bank.", "{0}已从仓库取出。");
     public static readonly Phrase HoldsItems = new("Empty {0} first: it still holds items.", "请先清空{0}：里面还有物品。");
@@ -76,8 +78,22 @@ public static class Texts
         ("emptyBank", new("The bank is empty.", "仓库是空的。")),
         ("emptyBankHint", new("Press Bank on a package in the yard to store it here.", "在屋外空地的包裹上按「存入」，就能把它存到这里。")),
         ("emptyShelf", new("Nothing from the {0} shelf here.", "这里没有「{0}」类的包裹。")),
-        ("showing", new("Showing {0} only", "只显示「{0}」")),
-        ("showAll", new("Show all", "显示全部")),
+        ("find", new("Search packages", "搜索包裹")),
+        ("all", new("All", "全部")),
+        ("yardCount", new("{0} in the yard", "屋外空地上 {0} 个")),
+        ("bankAll", new("Bank all", "全部存入")),
+        ("takeAll", new("Take out all", "全部取出")),
+        ("noMatch", new("Nothing matches.", "没有匹配项。")),
+        ("noDetails", new("A package's details show here.", "这里会显示包裹的详细信息。")),
+        ("refund", new("Refund", "退款")),
+        ("refundFor", new("Refund {0}", "退款 {0}")),
+        ("spot", new("Build spot", "安装位置")),
+        ("power", new("Power", "用电")),
+        ("perTick", new("{0} per 10 min", "每 10 分钟 {0}")),
+        ("storage", new("Storage", "储物")),
+        ("slots", new("{0} slots", "{0} 格")),
+        ("color", new("Color", "颜色")),
+        ("look", new("Look", "外观")),
         ("escClose", new("Esc to close", "按 Esc 关闭")),
         ("packUp", new("Pack up", "打包")),
         ("holdsItems", new("Empty it first: it still holds items", "请先清空：里面还有物品")),
@@ -113,6 +129,7 @@ public static class Texts
     {
         var all = new List<Phrase> { NoGame, NotHome, Gone, NotBankable, Busy, Full, Stored, NoSpot, TakenOut, HoldsItems, Blocked, LosesAnimals, LosesUpgrades, LosesDogHome, ManureLeft, NoRoom, PackedUp, PackedUpIntoBank, LayoutNote, StoryNote, Failed, Large, Medium, Small, Story, Defense };
 
+        all.AddRange(new[] { StoredAll.One, StoredAll.Many, TakenOutAll.One, TakenOutAll.Many });
         all.AddRange(Page.Select(word => word.Phrase));
 
         return all;
@@ -142,6 +159,17 @@ public static class OutcomeMessage
         BankOutcome.Failed => Texts.Failed.Pick(isChinese),
         _ => Texts.Failed.Pick(isChinese),
     };
+
+    /// <summary>How many packages a batch moved, then the first reason one stayed where it was.</summary>
+    public static string Describe(BatchResult result, bool isChinese)
+    {
+        var lines = new List<string>();
+
+        if (result.Moved > 0) lines.Add((result.IsTakeOut ? Texts.TakenOutAll : Texts.StoredAll).Say(isChinese, result.Moved));
+        if (result.Refused is { } refused) lines.Add(Describe(refused, isChinese));
+
+        return JoinTexts.Sentences(isChinese, lines);
+    }
 
     private static Phrase LossLine(PieceLoss loss) => loss switch
     {

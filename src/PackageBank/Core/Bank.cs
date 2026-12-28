@@ -7,10 +7,16 @@ namespace PackageBank.Core;
 /// carrying or installing it. Paid is -1 when it was not bought or the game did not record the price. Skin is the look
 /// the piece gets when it is installed (PackageLooks), 0 for none.
 /// </summary>
-public sealed record HomePackage(long Id, int ConfigId, string Name, string? Icon, PackageSize? Size, bool IsBusy, bool IsPurchased, int Paid, long Source, int Dye, int Skin = 0);
+public sealed record HomePackage(long Id, int ConfigId, string Name, string? Icon, PackageSize? Size, bool IsBusy, bool IsPurchased, int Paid, long Source, int Dye, int Skin = 0)
+{
+    public PackageTraits Traits { get; init; } = PackageTraits.Plain;
+}
 
 /// <summary>A package in the bank, with its name and icon read from the game.</summary>
-public sealed record BankedPackage(BankEntry Entry, string Name, string? Icon, PackageSize? Size);
+public sealed record BankedPackage(BankEntry Entry, string Name, string? Icon, PackageSize? Size)
+{
+    public PackageTraits Traits { get; init; } = PackageTraits.Plain;
+}
 
 /// <summary>A row of the build shop's own package list: its place in the list, what it is, and what was paid.</summary>
 public readonly record struct ShopRow(int Index, int ConfigId, int Paid);
@@ -31,7 +37,11 @@ public sealed record PlacedPiece(long Id, int ConfigId, string Name, PackageSize
 /// Return) is open on, null while that menu is shut. Piece is the placed furniture that menu is open on, when it is on
 /// one Pack up can work on.
 /// </summary>
-public sealed record Bank(IReadOnlyList<HomePackage> Home, IReadOnlyList<BankedPackage> Banked, BankBonus Bonus, int FreeSpots, IReadOnlyList<ShopRow>? Shop, long? Menu = null, PlacedPiece? Piece = null);
+public sealed record Bank(IReadOnlyList<HomePackage> Home, IReadOnlyList<BankedPackage> Banked, BankBonus Bonus, int FreeSpots, IReadOnlyList<ShopRow>? Shop, long? Menu = null, PlacedPiece? Piece = null)
+{
+    /// <summary>What each furniture in the two lists is, by its id.</summary>
+    public IReadOnlyDictionary<int, PackageFacts> Facts { get; init; } = PackageFacts.None;
+}
 
 /// <summary>What a read of the game found.</summary>
 public abstract record BankRead

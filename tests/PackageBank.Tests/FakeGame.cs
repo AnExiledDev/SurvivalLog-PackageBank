@@ -38,6 +38,9 @@ internal sealed class FakeGame : IBankGame
     /// <summary>Web icon paths, as the plugin finds them under the WebUI folder; furniture not listed has none.</summary>
     public Dictionary<int, string> Icons { get; } = new();
 
+    /// <summary>What the panel says about a kind of furniture; furniture not listed has nothing.</summary>
+    public Dictionary<int, PackageFacts> Facts { get; } = new();
+
     public int FreeSpots { get; set; } = 3;
 
     public bool IsAway { get; set; }
@@ -86,7 +89,7 @@ internal sealed class FakeGame : IBankGame
 
     public HomePackage Add(int configId, int paid = 100, bool isPurchased = true, bool isBusy = false, int dye = 0, int skin = 0)
     {
-        var package = new HomePackage(_nextId++, configId, NameOf(configId), null, SizeOf(configId), isBusy, isPurchased, isPurchased ? paid : -1, isPurchased ? ShopId : 0, dye, skin);
+        var package = new HomePackage(_nextId++, configId, NameOf(configId), null, SizeOf(configId), isBusy, isPurchased, isPurchased ? paid : -1, isPurchased ? ShopId : 0, dye, skin) { Traits = TraitsOf(dye, skin, isPurchased, paid) };
 
         Home.Add(package);
 
@@ -143,9 +146,9 @@ internal sealed class FakeGame : IBankGame
         if (IsAway) return new BankRead.Away();
 
         var contents = BankCounters.Read(Counters);
-        var banked = contents.Entries.Select(entry => new BankedPackage(entry, NameOf(entry.ConfigId), Icons.GetValueOrDefault(entry.ConfigId), SizeOf(entry.ConfigId))).ToList();
+        var banked = contents.Entries.Select(entry => new BankedPackage(entry, NameOf(entry.ConfigId), Icons.GetValueOrDefault(entry.ConfigId), SizeOf(entry.ConfigId)) { Traits = TraitsOf(entry.Dye, entry.Skin, entry.IsPurchased, entry.Paid) }).ToList();
 
-        return new BankRead.Ready(new Bank(Home.ToList(), banked, contents.Bonus, FreeSpots, Shop?.ToList(), Menu, Piece));
+        return new BankRead.Ready(new Bank(Home.ToList(), banked, contents.Bonus, FreeSpots, Shop?.ToList(), Menu, Piece) { Facts = Facts });
     }
 
     public bool Store(HomePackage package, BankEntry entry, int? shopIndex)
@@ -164,7 +167,7 @@ internal sealed class FakeGame : IBankGame
 
     public long TakeOut(BankEntry entry)
     {
-        var package = new HomePackage(_nextId++, entry.ConfigId, NameOf(entry.ConfigId), null, SizeOf(entry.ConfigId), false, entry.IsPurchased, entry.Paid, entry.Source, entry.Dye, entry.Skin);
+        var package = new HomePackage(_nextId++, entry.ConfigId, NameOf(entry.ConfigId), null, SizeOf(entry.ConfigId), false, entry.IsPurchased, entry.Paid, entry.Source, entry.Dye, entry.Skin) { Traits = TraitsOf(entry.Dye, entry.Skin, entry.IsPurchased, entry.Paid) };
 
         Home.Add(package);
         FreeSpots--;
@@ -215,6 +218,10 @@ internal sealed class FakeGame : IBankGame
         Piece = null;
         Menu = null;
     }
+
+    /// <summary>One dye color and one look are enough to tell packages apart; a bought package gives its price back.</summary>
+    private static PackageTraits TraitsOf(int dye, int skin, bool isPurchased, int paid) =>
+        new(dye > 0 ? new PackageColor("Red", "#c03030") : null, skin == Christmas ? "Christmas" : null, isPurchased ? paid : null);
 
     private PackageSize? SizeOf(int configId) => Sizes.TryGetValue(configId, out var size) ? size : null;
 

@@ -37,9 +37,9 @@ public class PageScriptTests
 
     // ===== The panel =====
 
-    private const string Panel = "document.getElementById('pb-root').textContent";
-    private const string YardList = "document.querySelectorAll('.pb-list')[0]";
-    private const string BankList = "document.querySelectorAll('.pb-list')[1]";
+    private const string Panel = "shownText(document.getElementById('pb-root'))";
+    private const string YardList = "column(0)";
+    private const string BankList = "column(1)";
 
     [Fact]
     public void The_panel_lists_the_yard_and_the_bank_and_a_bank_press_names_the_package()
@@ -52,32 +52,22 @@ public class PageScriptTests
 
         Assert.Equal(new PageCommand.Store(bed.Id), Assert.Single(page.Sent));
         Assert.True(page.Is("panelButton('takeout', 0)"));
-        Assert.Contains("Table", page.Text($"{BankList}.textContent"));
+        Assert.Contains("Table", page.Text($"shownText({BankList})"));
         Assert.Contains("2 in the yard, 1 in the bank", page.Text(Panel));
     }
 
     [Fact]
-    public void Each_shelf_card_shows_what_is_banked_on_it_against_its_limit_with_a_pip_per_place()
+    public void Each_shelf_shows_what_is_banked_on_it_against_its_limit_and_what_waits_in_the_yard()
     {
         var page = new PageScript();
 
         page.Open(ViewOf(Yard(out _, out _)));
 
-        Assert.Equal("Medium1 / 6", page.Text("panelButton('filter', 'medium').textContent"));
-        Assert.Equal(6, page.Count("panelButton('filter', 'medium').querySelectorAll('.pb-pip')"));
-        Assert.Equal(1, page.Count("panelButton('filter', 'medium').querySelectorAll('.pb-fill')"));
-        Assert.Equal("Story Items0No limit", page.Text("panelButton('filter', 'story').textContent"));
-    }
-
-    [Fact]
-    public void A_shelf_with_a_big_limit_draws_one_bar_instead_of_a_pip_per_place()
-    {
-        var page = new PageScript();
-
-        page.Open(ViewOf(Yard(out _, out _), Defaults with { Medium = 40 }));
-
-        Assert.Equal(2, page.Count("panelButton('filter', 'medium').querySelectorAll('.pb-pip')"));
-        Assert.Equal("1", page.Text("panelButton('filter', 'medium').querySelector('.pb-fill').style.flex"));
+        Assert.Equal("Medium1 / 60 in the yard", page.Text("shownText(panelButton('shelf', 'medium'))"));
+        Assert.Equal("scaleX(0.17)", page.Text("panelButton('shelf', 'medium').querySelector('.ex-bar').firstChild.style.transform"));
+        Assert.Equal("Large0 / 41 in the yard", page.Text("shownText(panelButton('shelf', 'large'))"));
+        Assert.Equal("Story Items00 in the yardNo limit", page.Text("shownText(panelButton('shelf', 'story'))"));
+        Assert.Equal("All12 in the yard", page.Text("shownText(panelButton('shelf', ''))"));
     }
 
     [Fact]
@@ -87,12 +77,12 @@ public class PageScriptTests
 
         page.Open(ViewOf(Yard(out _, out _), Defaults with { IsLimited = false }));
 
-        Assert.Equal(5, page.Count("document.querySelectorAll('.pb-nolimit')"));
-        Assert.Equal(0, page.Count("document.querySelectorAll('.pb-pip')"));
+        Assert.Equal("Medium10 in the yardNo limit", page.Text("shownText(panelButton('shelf', 'medium'))"));
+        Assert.Equal(0, page.Count("document.querySelectorAll('.ex-bar').filter(isShown)"));
     }
 
     [Fact]
-    public void Both_lists_are_grouped_by_shelf_in_the_shelf_cards_order()
+    public void Both_lists_are_grouped_by_shelf_in_the_order_of_the_shelves()
     {
         var game = Yard(out _, out _);
         game.Add(Sandbags);
@@ -101,9 +91,9 @@ public class PageScriptTests
 
         page.Open(ViewOf(game));
 
-        Assert.Equal("Large|Small|Defenses", page.Text($"{YardList}.querySelectorAll('.pb-grp').map(function (g) {{ return g.textContent; }}).join('|')"));
-        Assert.Equal(2, page.Count($"{YardList}.querySelectorAll('.pb-row').filter(function (r) {{ return r.querySelector('.pb-name').textContent === 'Bed'; }})"));
-        Assert.Equal("Bed", page.Text($"{YardList}.querySelectorAll('.pb-row')[1].querySelector('.pb-name').textContent"));
+        Assert.Equal("Large2|Small1|Defenses1", page.Text("shelfNames(0)"));
+        Assert.Equal("Medium1", page.Text("shelfNames(1)"));
+        Assert.Equal("Bed|Bed|Lamp|Sandbags", page.Text("shownRows(0).map(function (row) { return row.querySelector('b').textContent; }).join('|')"));
     }
 
     [Fact]
@@ -118,10 +108,9 @@ public class PageScriptTests
 
         Assert.Empty(page.Sent);
         Assert.True(page.Is($"panelButton('store', '{bed.Id}').disabled"));
-        Assert.Equal("Largebank full", page.Text($"{YardList}.querySelector('.pb-grp').textContent"));
-        Assert.Equal(1, page.Count("document.querySelectorAll('.pb-grp-why')"));
-        Assert.Equal(0, page.Count("document.querySelectorAll('.pb-why')"));
-        Assert.True(page.Is("panelButton('filter', 'large').classList.contains('pb-full')"));
+        Assert.Equal("Large2bank full|Small1", page.Text("shelfNames(0)"));
+        Assert.DoesNotContain("Bank full", page.Text("shownText(rowNamed(0, 'Bed'))"));
+        Assert.True(page.Is("panelButton('shelf', 'large').classList.contains('full')"));
     }
 
     [Fact]
@@ -135,15 +124,14 @@ public class PageScriptTests
         page.Click($"panelButton('store', '{busy.Id}')");
 
         Assert.Empty(page.Sent);
-        Assert.Equal("Being moved or installed", page.Text("document.querySelector('.pb-why').textContent"));
-        Assert.Equal(1, page.Count("document.querySelectorAll('.pb-why')"));
+        Assert.Equal(1, page.Count("shownRows(0).filter(function (row) { return shownText(row).indexOf('Being moved or installed') >= 0; })"));
     }
 
     [Fact]
     public void With_no_free_spot_the_bank_list_says_so_once_and_every_take_out_is_greyed()
     {
         var game = Yard(out _, out _);
-        BankRun.Store(game, Defaults, game.Add(Table).Id);
+        BankRun.Store(game, Defaults, game.Add(Table, dye: 3).Id);
         game.FreeSpots = 0;
         var page = new PageScript();
 
@@ -152,11 +140,10 @@ public class PageScriptTests
         page.Click("panelButton('takeout', 1)");
 
         Assert.Empty(page.Sent);
-        Assert.Equal(1, page.Count($"{BankList}.querySelectorAll('.pb-notice')"));
-        Assert.Contains("Install, refund or bank a package to make room, then take one out.", page.Text($"{BankList}.textContent"));
+        Assert.Contains("Install, refund or bank a package to make room, then take one out.", page.Text($"shownText({BankList})"));
         Assert.True(page.Is("panelButton('takeout', 1).disabled"));
         Assert.Contains("0 free package spots in the yard", page.Text(Panel));
-        Assert.True(page.Is("document.querySelector('.pb-spots').classList.contains('pb-bad')"));
+        Assert.True(page.Is("document.querySelector('.pb-spots').classList.contains('ex-bad')"));
     }
 
     [Fact]
@@ -192,43 +179,177 @@ public class PageScriptTests
     }
 
     [Fact]
-    public void A_shelf_card_press_shows_only_that_shelf_in_both_lists_and_a_second_press_shows_all_again()
+    public void A_shelf_press_shows_only_that_shelf_in_both_lists_and_a_second_press_shows_all_again()
     {
         var page = new PageScript();
         page.Open(ViewOf(Yard(out _, out _)));
 
-        page.Click("panelButton('filter', 'large')");
+        page.Click("panelButton('shelf', 'large')");
 
         Assert.Empty(page.Sent);
-        Assert.Contains("Bed", page.Text($"{YardList}.textContent"));
-        Assert.DoesNotContain("Lamp", page.Text($"{YardList}.textContent"));
-        Assert.Equal("Nothing from the Large shelf here.", page.Text($"{BankList}.textContent"));
-        Assert.Contains("Showing Large only", page.Text(Panel));
-        Assert.True(page.Is("panelButton('filter', 'large').classList.contains('pb-on')"));
+        Assert.Contains("Bed", page.Text($"shownText({YardList})"));
+        Assert.DoesNotContain("Lamp", page.Text($"shownText({YardList})"));
+        Assert.Contains("Nothing from the Large shelf here.", page.Text($"shownText({BankList})"));
+        Assert.True(page.Is("panelButton('shelf', 'large').classList.contains('on')"));
 
-        page.Click("panelButton('filter', 'large')");
+        page.Click("panelButton('shelf', 'large')");
 
-        Assert.Contains("Lamp", page.Text($"{YardList}.textContent"));
-        Assert.Contains("Table", page.Text($"{BankList}.textContent"));
-        Assert.False(page.Is("panelButton('showall')"));
+        Assert.Contains("Lamp", page.Text($"shownText({YardList})"));
+        Assert.Contains("Table", page.Text($"shownText({BankList})"));
+        Assert.True(page.Is("panelButton('shelf', '').classList.contains('on')"));
     }
 
     [Fact]
-    public void Show_all_clears_the_shelf_filter_and_a_new_bank_view_keeps_it()
+    public void The_All_shelf_shows_everything_again_and_a_new_bank_view_keeps_the_picked_shelf()
     {
         var game = Yard(out var bed, out _);
         var page = new PageScript();
         page.Open(ViewOf(game));
-        page.Click("panelButton('filter', 'small')");
+        page.Click("panelButton('shelf', 'small')");
 
         page.Run($"window.__slpkgbank.setData({ViewOf(game)})");
 
-        Assert.DoesNotContain("Bed", page.Text($"{YardList}.textContent"));
+        Assert.DoesNotContain("Bed", page.Text($"shownText({YardList})"));
 
-        page.Click("panelButton('showall')");
+        page.Click("panelButton('shelf', '')");
 
-        Assert.Contains("Bed", page.Text($"{YardList}.textContent"));
+        Assert.Contains("Bed", page.Text($"shownText({YardList})"));
         Assert.Empty(page.Sent);
+    }
+
+    [Fact]
+    public void Packages_that_are_the_same_share_a_row_and_its_button_moves_one_of_them()
+    {
+        var game = new FakeGame();
+        var first = game.Add(Lamp, paid: 40);
+        game.Add(Lamp, paid: 40);
+        var red = game.Add(Lamp, paid: 40, dye: 3);
+        var page = new PageScript();
+
+        page.Open(ViewOf(game));
+
+        Assert.Equal(2, page.Count("shownRows(0)"));
+        Assert.Equal("Small3", page.Text("shelfNames(0)"));
+        Assert.Contains("x2", page.Text("shownText(shownRows(0)[0])"));
+        Assert.Contains("Red", page.Text("shownText(shownRows(0)[1])"));
+
+        page.Click($"panelButton('store', '{red.Id}')");
+        page.Status("Lamp put in the bank.");
+        page.Click($"panelButton('store', '{first.Id}')");
+
+        Assert.Equal(new PageCommand[] { new PageCommand.Store(red.Id), new PageCommand.Store(first.Id) }, page.Sent);
+    }
+
+    [Fact]
+    public void The_search_leaves_only_packages_with_that_name_in_both_lists()
+    {
+        var page = new PageScript();
+        page.Open(ViewOf(Yard(out _, out _)));
+
+        page.Search("  LAM ");
+
+        Assert.Equal("Small1", page.Text("shelfNames(0)"));
+        Assert.Contains("Nothing matches.", page.Text($"shownText({BankList})"));
+
+        page.Click("panelButton('clear')");
+
+        Assert.Equal("Large1|Small1", page.Text("shelfNames(0)"));
+        Assert.Equal("", page.Text("document.querySelector('.pb-left').querySelector('input').value"));
+        Assert.False(page.Is("panelButton('clear')"));
+    }
+
+    [Fact]
+    public void Bank_all_takes_what_the_shelf_and_the_search_show_and_leaves_out_what_cannot_go()
+    {
+        var game = Yard(out var bed, out var lamp);
+        game.Add(Lamp, isBusy: true);
+        game.Add(Barricade);
+        var page = new PageScript();
+        page.Open(ViewOf(game));
+
+        page.Click("panelButton('all', 'home')");
+        page.Status("2 packages put in the bank.");
+        page.Search("lamp");
+        page.Click("panelButton('all', 'home')");
+
+        Assert.Equal(new[] { bed.Id, lamp.Id }, Assert.IsType<PageCommand.StoreAll>(page.Sent[0]).PackageIds);
+        Assert.Equal(new[] { lamp.Id }, Assert.IsType<PageCommand.StoreAll>(page.Sent[1]).PackageIds);
+    }
+
+    [Fact]
+    public void Take_out_all_names_every_banked_package_and_is_greyed_with_no_free_spot()
+    {
+        var game = Yard(out var bed, out _);
+        BankRun.Store(game, Defaults, bed.Id);
+        var page = new PageScript();
+        page.Open(ViewOf(game));
+
+        page.Click("panelButton('all', 'bank')");
+        page.Status("2 packages taken out of the bank.");
+
+        Assert.Equal(new long[] { 0, 1 }, Assert.IsType<PageCommand.TakeOutAll>(Assert.Single(page.Sent)).Slots.OrderBy(slot => slot));
+
+        game.FreeSpots = 0;
+        page.Show(ViewOf(game));
+        page.Click("panelButton('all', 'bank')");
+
+        Assert.Single(page.Sent);
+        Assert.True(page.Is("panelButton('all', 'bank').disabled"));
+    }
+
+    [Fact]
+    public void A_picked_package_shows_what_it_is_and_stays_picked_when_it_goes_into_the_bank()
+    {
+        var game = Yard(out _, out _);
+        var red = game.Add(Lamp, paid: 1200, dye: 3, skin: Christmas);
+        game.Facts[Lamp] = new PackageFacts("Lights up a room.", "Tabletop", 1.5f, 12);
+        var page = new PageScript();
+        page.Open(ViewOf(game));
+
+        page.Click("shownRows(0)[2]");
+
+        const string Rest = "Refund: $1,200|Build spot: Tabletop|Power: 1.5 per 10 min|Storage: 12 slots|Color: Red|Look: Christmas";
+        Assert.Equal("In the yard: 2|In the bank: 0|" + Rest, page.Text("facts()"));
+        Assert.Contains("Lights up a room.", page.Text("shownText(document.querySelector('.pb-det'))"));
+        Assert.Empty(page.Sent);
+
+        BankRun.Store(game, Defaults, red.Id);
+        page.Show(ViewOf(game));
+
+        Assert.Equal("In the yard: 1|In the bank: 1|" + Rest, page.Text("facts()"));
+        Assert.True(page.Is("shownRows(1)[1].classList.contains('on')"));
+    }
+
+    [Fact]
+    public void The_details_of_a_stack_can_move_all_of_it()
+    {
+        var game = new FakeGame();
+        var ids = Enumerable.Range(0, 3).Select(_ => game.Add(Lamp, paid: 40).Id).ToList();
+        game.Add(Bed);
+        var page = new PageScript();
+        page.Open(ViewOf(game));
+
+        Assert.False(page.Is("panelButton('group')"));
+
+        page.Click("rowNamed(0, 'Lamp')");
+        page.Click("panelButton('group')");
+
+        Assert.Equal(ids, Assert.IsType<PageCommand.StoreAll>(Assert.Single(page.Sent)).PackageIds);
+    }
+
+    [Fact]
+    public void A_long_list_draws_its_first_rows_only_and_Bank_all_still_takes_the_rest()
+    {
+        var game = new FakeGame();
+        for (var i = 0; i < 100; i++) game.Add(Lamp, paid: i);
+        var page = new PageScript();
+
+        page.Open(ViewOf(game, Defaults with { IsLimited = false }));
+        page.Click("panelButton('all', 'home')");
+
+        Assert.Equal(40, page.Count("shownRows(0)"));
+        Assert.Equal("Small100", page.Text("shelfNames(0)"));
+        Assert.Equal(100, Assert.IsType<PageCommand.StoreAll>(Assert.Single(page.Sent)).PackageIds.Count);
     }
 
     [Fact]
@@ -238,9 +359,9 @@ public class PageScriptTests
 
         page.Open(ViewOf(new FakeGame()));
 
-        Assert.Contains("Packages you buy in the build shop land here.", page.Text($"{YardList}.textContent"));
-        Assert.Contains("Press Bank on a package in the yard to store it here.", page.Text($"{BankList}.textContent"));
-        Assert.Equal(0, page.Count("document.querySelectorAll('.pb-notice')"));
+        Assert.Contains("Packages you buy in the build shop land here.", page.Text($"shownText({YardList})"));
+        Assert.Contains("Press Bank on a package in the yard to store it here.", page.Text($"shownText({BankList})"));
+        Assert.DoesNotContain("No free package spot", page.Text($"shownText({BankList})"));
     }
 
     [Fact]
@@ -697,8 +818,8 @@ public class PageScriptTests
         Assert.True(page.Is("panelButton('takeout', 0).parentNode === kept[2]"));
         Assert.True(page.Is("kept[0].isConnected"));
         Assert.True(page.Is($"panelButton('store', '{table.Id}')"));
-        Assert.Equal("Large|Medium|Small", page.Text($"{YardList}.querySelectorAll('.pb-grp').map(function (g) {{ return g.textContent; }}).join('|')"));
-        Assert.Equal(3, page.Count($"{YardList}.querySelectorAll('.pb-row')"));
+        Assert.Equal("Large1|Medium1|Small1", page.Text("shelfNames(0)"));
+        Assert.Equal(3, page.Count("shownRows(0)"));
     }
 
     [Fact]
@@ -715,7 +836,7 @@ public class PageScriptTests
         Assert.False(page.Is($"panelButton('store', '{bed.Id}').parentNode === kept"));
         Assert.False(page.Is("kept.isConnected"));
         Assert.True(page.Is($"panelButton('store', '{bed.Id}').disabled"));
-        Assert.Equal(2, page.Count($"{YardList}.querySelectorAll('.pb-row')"));
+        Assert.Equal(2, page.Count("shownRows(0)"));
     }
 
     [Fact]
@@ -729,7 +850,7 @@ public class PageScriptTests
         page.Run($"window.__slpkgbank.setData({ViewOf(game)})");
 
         Assert.True(page.Is("panelButton('takeout', 0).disabled"));
-        Assert.Equal(1, page.Count($"{BankList}.querySelectorAll('.pb-notice')"));
+        Assert.Contains("No free package spot in the yard.", page.Text($"shownText({BankList})"));
     }
 
     [Fact]
@@ -782,7 +903,7 @@ public class PageScriptTests
         Assert.Equal("1", page.Text("handed.length"));
         Assert.Equal("PackageBank", page.Text("handed[0].options.mod"));
         Assert.Equal("pb-root", page.Text("handed[0].el.id"));
-        Assert.True(page.Is("handed[0].options.fit === document.querySelector('.pb-plate')"));
+        Assert.True(page.Is("handed[0].options.fit === document.querySelector('.pb-win')"));
     }
 
     /// <summary>With the panel closed a result line is the plugin's Toolkit toast, so the page draws no box of its own.</summary>
@@ -810,7 +931,7 @@ public class PageScriptTests
 
         Assert.Equal("2", page.Text("handed.length"));
         Assert.True(page.Is("handed[1].el !== handed[0].el && handed[1].el === document.getElementById('pb-root')"));
-        Assert.True(page.Is("handed[1].options.fit === document.querySelector('.pb-plate')"));
+        Assert.True(page.Is("handed[1].options.fit === document.querySelector('.pb-win')"));
     }
 
     /// <summary>The Toolkit's UI size script can load after its page API; the panel waits in the list it reads when it starts.</summary>
@@ -824,7 +945,7 @@ public class PageScriptTests
         Assert.Equal("1", page.Text("window.__exiledUiWait.length"));
         Assert.Equal("pb-root", page.Text("window.__exiledUiWait[0][0].id"));
         Assert.Equal("PackageBank", page.Text("window.__exiledUiWait[0][1].mod"));
-        Assert.True(page.Is("window.__exiledUiWait[0][1].fit === document.querySelector('.pb-plate')"));
+        Assert.True(page.Is("window.__exiledUiWait[0][1].fit === document.querySelector('.pb-win')"));
     }
 
     // ===== Load order (Exiled's Toolkit's page API) =====
@@ -880,7 +1001,7 @@ public class PageScriptTests
 
         page.LoadToolkit();
 
-        Assert.True(page.Is("document.getElementById('pb-style').textContent.indexOf('.pb-plate') >= 0"));
+        Assert.True(page.Is("document.getElementById('pb-style').textContent.indexOf('.pb-win') >= 0"));
         Assert.Equal("pb-root", page.Text("window.__exiledUiWait[0][0].id"));
     }
 }

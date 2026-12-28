@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.0
+
+- The bank window has a new look that matches Cooking Hub, Crafting Hub and Storage Hub. The shelves are on the left, your yard and the bank are side by side in the middle, and the package you click is on the right.
+- Click a package to see what it does, its refund, the build spot it goes on, its power use, its storage slots, and its color and appearance.
+- Search for a package by name, in your yard and in the bank at once.
+- Bank all and Take out all move every package the list shows. Pick a shelf or search first to move only those.
+- Packages that are the same share one row with a count.
+- Each shelf also shows how many packages in your yard belong on it.
+- Needs Exiled's Toolkit 0.51.0 or newer.
+- Made for Survival Log 1.2.25264.
+
 ## 0.8.10
 
 - Now in Korean, Japanese, Russian and French too. These are machine translations. They need Exiled's Toolkit 0.47.0 or later.

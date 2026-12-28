@@ -24,8 +24,9 @@ internal sealed class PageScript
 
         if (isToolkitFirst) _engine.Execute(Resource("ExiledToolkit.api.js"));
 
-        // The plugin puts the Toolkit's text.js in front of page.js, so it is always there with it.
+        // The plugin puts the Toolkit's text.js and look.js in front of page.js, so they are always there with it.
         _engine.Execute(Resource("ExiledToolkit.text.js"));
+        _engine.Execute(Resource("ExiledToolkit.look.js"));
         _engine.Execute(Resource("PackageBank.page.js"));
         Hear();
     }
@@ -63,6 +64,12 @@ internal sealed class PageScript
     public void Shop(string? viewJson) => Call($"shop({viewJson ?? "null"})");
 
     public void Open(string viewJson) => Call($"open({viewJson})");
+
+    /// <summary>Types into the panel's search box.</summary>
+    public void Search(string text) => Run($"type(document.querySelector('.pb-left').querySelector('input'), {JsText.Literal(text)})");
+
+    /// <summary>A refresh of the open panel.</summary>
+    public void Show(string viewJson) => Call($"setData({viewJson})");
 
     public void Status(string text) => Call($"status({JsText.Literal(text)})");
 

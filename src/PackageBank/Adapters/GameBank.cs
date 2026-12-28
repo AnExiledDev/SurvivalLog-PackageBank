@@ -862,6 +862,7 @@ internal sealed class GameBank : IBankGame
         // The free spot count goes in as itself: the home can gain spots with no package moving.
         print.Add(build.GetFreePackagePointCount());
         print.Add(_shop.Print());
+        print.Add((int)MathF.Round(LeadingRole.GetFurnitureBuyDiscountRatio() * 1000f));
 
         var menuOn = MenuOpenOn();
 
@@ -906,19 +907,25 @@ internal sealed class GameBank : IBankGame
 
         var contents = Contents(counters);
         var scope = (config.Pointer, GameLanguage.IsChinese(), Icons() != null);
-        var home = ReadHome(config, agents, build, scope, contents.Looks);
+        var discount = LeadingRole.GetFurnitureBuyDiscountRatio();
+        var facts = new Dictionary<int, PackageFacts>();
+        var home = ReadHome(config, agents, build, scope, contents.Looks, discount, facts);
         var banked = new List<BankedPackage>(contents.Entries.Count);
 
         foreach (var entry in contents.Entries)
         {
             var info = Info(config, scope, entry.ConfigId);
 
-            banked.Add(new BankedPackage(entry, info.Name, info.Icon, info.Size));
+            NoteFacts(facts, entry.ConfigId, info);
+            banked.Add(new BankedPackage(entry, info.Name, info.Icon, info.Size)
+            {
+                Traits = TraitsOf(config, entry.ConfigId, entry.Dye, entry.Skin, entry.IsPurchased, entry.Paid, discount),
+            });
         }
 
         var menuOn = MenuOpenOn();
 
-        return new BankRead.Ready(new Bank(home, banked, contents.Bonus, build.GetFreePackagePointCount(), _shop.Rows(), menuOn, PieceOf(config, agents, scope, menuOn)));
+        return new BankRead.Ready(new Bank(home, banked, contents.Bonus, build.GetFreePackagePointCount(), _shop.Rows(), menuOn, PieceOf(config, agents, scope, menuOn)) { Facts = facts });
     }
 
     /// <summary>
@@ -1061,7 +1068,7 @@ internal sealed class GameBank : IBankGame
     };
 
     /// <summary>Only the yard's numbered spots: the car's spot and the boxes by the doors are left alone.</summary>
-    private List<HomePackage> ReadHome(ConfigManager config, AgentManager agents, BuildComponent build, (IntPtr, bool, bool) scope, IReadOnlyDictionary<long, int> looks)
+    private List<HomePackage> ReadHome(ConfigManager config, AgentManager agents, BuildComponent build, (IntPtr, bool, bool) scope, IReadOnlyDictionary<long, int> looks, float discount, Dictionary<int, PackageFacts> facts)
     {
         var home = new List<HomePackage>();
         var points = build._PackagePointMap_k__BackingField;
@@ -1076,6 +1083,10 @@ internal sealed class GameBank : IBankGame
             var bag = spot.Bag;
             var info = Info(config, scope, spot.ConfigId);
             var isPurchased = sources != null && sources.ContainsKey(id);
+            var paid = isPurchased ? build.GetPurchasePaid(id) : BuildComponent.PAID_UNKNOWN;
+            var skin = looks.GetValueOrDefault(id);
+
+            NoteFacts(facts, spot.ConfigId, info);
 
             // IsSelected and IsAltSelected are only the hover highlight (name shown, outline), which every package the
             // click menu is open on has; a package being carried or placed is hidden instead.
@@ -1087,13 +1098,64 @@ internal sealed class GameBank : IBankGame
                 info.Size,
                 !bag._IsShow_k__BackingField,
                 isPurchased,
-                isPurchased ? build.GetPurchasePaid(id) : BuildComponent.PAID_UNKNOWN,
+                paid,
                 isPurchased ? sources![id] : 0,
                 bag._DyeSlot_k__BackingField,
-                looks.GetValueOrDefault(id)));
+                skin)
+            {
+                Traits = TraitsOf(config, spot.ConfigId, bag._DyeSlot_k__BackingField, skin, isPurchased, paid, discount),
+            });
         }
 
         return home;
+    }
+
+    /// <summary>
+    /// The power is worked out at every read, as talents change it. The game's sum takes the package's own upgrades by an
+    /// id, and a package has none yet, so it gets 0.
+    /// </summary>
+    private void NoteFacts(Dictionary<int, PackageFacts> facts, int configId, FurnitureInfo info)
+    {
+        if (facts.ContainsKey(configId)) return;
+
+        var row = Row(_describing!, configId);
+        var power = row is { PowerCost: > 0 } ? PowerManager.GetEffectivePowerCost(row, 0) : 0f;
+
+        facts[configId] = new PackageFacts(info.Description, info.Spot, power, info.Cells);
+    }
+
+    private PackageTraits TraitsOf(ConfigManager config, int configId, int dyeSlot, int skin, bool isPurchased, int paid, float discount)
+    {
+        if (dyeSlot == 0 && skin == 0 && !isPurchased) return PackageTraits.Plain;
+
+        return new PackageTraits(ColorOf(dyeSlot), LookOf(config, skin), isPurchased ? RefundOf(Row(config, configId), paid, discount) : null);
+    }
+
+    private static PackageColor? ColorOf(int dyeSlot)
+    {
+        var dye = DyePaletteRules.GetDyeItemBySlot(dyeSlot);
+
+        if (dye <= 0 || GameNames.NonEmpty(GameKey.GetDyeColorName(dye)) is not { } name) return null;
+
+        return new PackageColor(name, GameNames.NonEmpty(DyePaletteRules.GetDyeHex(dye)) ?? "#888888");
+    }
+
+    /// <summary>A look is named after the DLC it came with, whose id is the look's id.</summary>
+    private static string? LookOf(ConfigManager config, int skin)
+    {
+        var table = skin == 0 ? null : config._Config_Dlc_Dict;
+
+        if (table == null || !table.TryGetValue(skin, out var row) || row == null) return null;
+
+        return GameNames.Translate(config, row.Name) ?? GameNames.NonEmpty(row.Name_Local);
+    }
+
+    /// <summary>What the shop gives back, worked out as BagFurniture.ReturnToShop does. It refuses pets, so they get none.</summary>
+    private static int? RefundOf(Config_Furniture? row, int paid, float discount)
+    {
+        if (row == null || GameKey.IsPetAdoptFurniture(row)) return null;
+
+        return paid >= 0 ? paid : FurniturePriceRule.CalcPrice(row.FurniturePrice, 0f, discount);
     }
 
     /// <summary>
@@ -1170,7 +1232,22 @@ internal sealed class GameBank : IBankGame
         var row = Row(config, configId);
         var size = row == null ? null : PackageSizes.Of(row.SlotType, StoryFurniture(config).Contains(configId));
 
-        return new FurnitureInfo(NameOf(config, configId), Icons()?.Resolve(row?.ICON), size);
+        return new FurnitureInfo(NameOf(config, configId), Icons()?.Resolve(row?.ICON), size)
+        {
+            Description = GameNames.Translate(config, row?.Des) ?? GameNames.NonEmpty(row?.Des_Local) ?? "",
+            Spot = row == null ? "" : GameNames.NonEmpty(GameKey.GetSlotTypeName(row.SlotType)) ?? "",
+            Cells = CellsOf(config, row?.BagId ?? 0),
+        };
+    }
+
+    /// <summary>How many slots a storage piece holds, from its bag's width and height, or 0 when it stores nothing.</summary>
+    private static int CellsOf(ConfigManager config, int bagId)
+    {
+        var table = bagId <= 0 ? null : config._Config_Bag_Dict;
+
+        if (table == null || !table.TryGetValue(bagId, out var bag) || bag?.Size is not { Count: 2 } size) return 0;
+
+        return size[0] * size[1];
     }
 
     /// <summary>Read once per loaded tables: the item table does not change while the game runs.</summary>
@@ -1336,5 +1413,10 @@ internal sealed class GameBank : IBankGame
     /// <summary>A package with a kept look, as it was just before an install: where it would go, as what, and the look.</summary>
     private readonly record struct Installing(long BagId, int ConfigId, string Node, int Skin);
 
-    private sealed record FurnitureInfo(string Name, string? Icon, PackageSize? Size);
+    private sealed record FurnitureInfo(string Name, string? Icon, PackageSize? Size)
+    {
+        public string Description { get; init; } = "";
+        public string Spot { get; init; } = "";
+        public int Cells { get; init; }
+    }
 }

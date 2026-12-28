@@ -265,16 +265,6 @@
       "zh": "这里没有「{0}」类的包裹。",
       "text": "Здесь нет ничего с полки «{0}»."
     },
-    "PackageBank.Texts.Page.showing": {
-      "en": "Showing {0} only",
-      "zh": "只显示「{0}」",
-      "text": "Показано только «{0}»"
-    },
-    "PackageBank.Texts.Page.showAll": {
-      "en": "Show all",
-      "zh": "显示全部",
-      "text": "Показать все"
-    },
     "PackageBank.Texts.Page.escClose": {
       "en": "Esc to close",
       "zh": "按 Esc 关闭",
@@ -319,6 +309,118 @@
       "en": "The story uses this. Install it again if the story gets stuck.",
       "zh": "剧情会用到它。如果剧情卡住，请重新安装。",
       "text": "Это нужно по сюжету. Если сюжет застрянет, установите снова."
+    },
+    "PackageBank.Texts.Page.find": {
+      "en": "Search packages",
+      "zh": "搜索包裹",
+      "text": "Поиск упаковок"
+    },
+    "PackageBank.Texts.Page.all": {
+      "en": "All",
+      "zh": "全部",
+      "text": "Все"
+    },
+    "PackageBank.Texts.Page.yardCount": {
+      "en": "{0} in the yard",
+      "zh": "屋外空地上 {0} 个",
+      "text": "Во дворе: {0}"
+    },
+    "PackageBank.Texts.Page.bankAll": {
+      "en": "Bank all",
+      "zh": "全部存入",
+      "text": "Всё на склад"
+    },
+    "PackageBank.Texts.Page.takeAll": {
+      "en": "Take out all",
+      "zh": "全部取出",
+      "text": "Забрать всё"
+    },
+    "PackageBank.Texts.Page.noMatch": {
+      "en": "Nothing matches.",
+      "zh": "没有匹配项。",
+      "text": "Ничего не найдено."
+    },
+    "PackageBank.Texts.Page.noDetails": {
+      "en": "A package's details show here.",
+      "zh": "这里会显示包裹的详细信息。",
+      "text": "Здесь появятся сведения об упаковке."
+    },
+    "PackageBank.Texts.Page.refund": {
+      "en": "Refund",
+      "zh": "退款",
+      "text": "Возврат"
+    },
+    "PackageBank.Texts.Page.refundFor": {
+      "en": "Refund {0}",
+      "zh": "退款 {0}",
+      "text": "Возврат {0}"
+    },
+    "PackageBank.Texts.Page.spot": {
+      "en": "Build spot",
+      "zh": "安装位置",
+      "text": "Место установки"
+    },
+    "PackageBank.Texts.Page.power": {
+      "en": "Power",
+      "zh": "用电",
+      "text": "Энергия"
+    },
+    "PackageBank.Texts.Page.perTick": {
+      "en": "{0} per 10 min",
+      "zh": "每 10 分钟 {0}",
+      "text": "{0} за 10 мин"
+    },
+    "PackageBank.Texts.Page.storage": {
+      "en": "Storage",
+      "zh": "储物",
+      "text": "Хранилище"
+    },
+    "PackageBank.Texts.Page.slots": {
+      "en": "{0} slots",
+      "zh": "{0} 格",
+      "text": "Ячеек: {0}"
+    },
+    "PackageBank.Texts.Page.color": {
+      "en": "Color",
+      "zh": "颜色",
+      "text": "Цвет"
+    },
+    "PackageBank.Texts.Page.look": {
+      "en": "Look",
+      "zh": "外观",
+      "text": "Внешний вид"
+    },
+    "PackageBank.Texts.StoredAll.One": {
+      "en": "{0} package put in the bank.",
+      "zh": "{0} 个包裹已存入仓库。",
+      "text": "Убрано на склад: {0}."
+    },
+    "PackageBank.Texts.StoredAll.Many": {
+      "en": "{0} packages put in the bank.",
+      "zh": "{0} 个包裹已存入仓库。",
+      "text": "Убрано на склад: {0}.",
+      "counts": {
+        "one": "Убрано на склад: {0}.",
+        "few": "Убрано на склад: {0}.",
+        "many": "Убрано на склад: {0}.",
+        "other": "Убрано на склад: {0}."
+      }
+    },
+    "PackageBank.Texts.TakenOutAll.One": {
+      "en": "{0} package taken out of the bank.",
+      "zh": "{0} 个包裹已从仓库取出。",
+      "text": "Взято со склада: {0}."
+    },
+    "PackageBank.Texts.TakenOutAll.Many": {
+      "en": "{0} packages taken out of the bank.",
+      "zh": "{0} 个包裹已从仓库取出。",
+      "text": "Взято со склада: {0}.",
+      "counts": {
+        "one": "Взято со склада: {0}.",
+        "few": "Взято со склада: {0}.",
+        "many": "Взято со склада: {0}.",
+        "other": "Взято со склада: {0}."
+      }
     },
     "PackageBank.Texts.PageCounts.spotsFree.One": {
       "en": "{0} free package spot in the yard",

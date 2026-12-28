@@ -265,16 +265,6 @@
       "zh": "这里没有「{0}」类的包裹。",
       "text": "여기에는 '{0}' 칸의 패키지가 없습니다."
     },
-    "PackageBank.Texts.Page.showing": {
-      "en": "Showing {0} only",
-      "zh": "只显示「{0}」",
-      "text": "'{0}'만 표시 중"
-    },
-    "PackageBank.Texts.Page.showAll": {
-      "en": "Show all",
-      "zh": "显示全部",
-      "text": "모두 보기"
-    },
     "PackageBank.Texts.Page.escClose": {
       "en": "Esc to close",
       "zh": "按 Esc 关闭",
@@ -319,6 +309,112 @@
       "en": "The story uses this. Install it again if the story gets stuck.",
       "zh": "剧情会用到它。如果剧情卡住，请重新安装。",
       "text": "스토리에 쓰이는 가구입니다. 스토리가 막히면 다시 설치하세요."
+    },
+    "PackageBank.Texts.Page.find": {
+      "en": "Search packages",
+      "zh": "搜索包裹",
+      "text": "패키지 검색"
+    },
+    "PackageBank.Texts.Page.all": {
+      "en": "All",
+      "zh": "全部",
+      "text": "전체"
+    },
+    "PackageBank.Texts.Page.yardCount": {
+      "en": "{0} in the yard",
+      "zh": "屋外空地上 {0} 个",
+      "text": "마당에 {0}개"
+    },
+    "PackageBank.Texts.Page.bankAll": {
+      "en": "Bank all",
+      "zh": "全部存入",
+      "text": "모두 넣기"
+    },
+    "PackageBank.Texts.Page.takeAll": {
+      "en": "Take out all",
+      "zh": "全部取出",
+      "text": "모두 꺼내기"
+    },
+    "PackageBank.Texts.Page.noMatch": {
+      "en": "Nothing matches.",
+      "zh": "没有匹配项。",
+      "text": "일치하는 항목이 없습니다."
+    },
+    "PackageBank.Texts.Page.noDetails": {
+      "en": "A package's details show here.",
+      "zh": "这里会显示包裹的详细信息。",
+      "text": "패키지의 자세한 정보가 여기에 표시됩니다."
+    },
+    "PackageBank.Texts.Page.refund": {
+      "en": "Refund",
+      "zh": "退款",
+      "text": "환불"
+    },
+    "PackageBank.Texts.Page.refundFor": {
+      "en": "Refund {0}",
+      "zh": "退款 {0}",
+      "text": "환불 {0}"
+    },
+    "PackageBank.Texts.Page.spot": {
+      "en": "Build spot",
+      "zh": "安装位置",
+      "text": "설치 자리"
+    },
+    "PackageBank.Texts.Page.power": {
+      "en": "Power",
+      "zh": "用电",
+      "text": "전력"
+    },
+    "PackageBank.Texts.Page.perTick": {
+      "en": "{0} per 10 min",
+      "zh": "每 10 分钟 {0}",
+      "text": "10분당 {0}"
+    },
+    "PackageBank.Texts.Page.storage": {
+      "en": "Storage",
+      "zh": "储物",
+      "text": "보관함"
+    },
+    "PackageBank.Texts.Page.slots": {
+      "en": "{0} slots",
+      "zh": "{0} 格",
+      "text": "{0}칸"
+    },
+    "PackageBank.Texts.Page.color": {
+      "en": "Color",
+      "zh": "颜色",
+      "text": "색상"
+    },
+    "PackageBank.Texts.Page.look": {
+      "en": "Look",
+      "zh": "外观",
+      "text": "외형"
+    },
+    "PackageBank.Texts.StoredAll.One": {
+      "en": "{0} package put in the bank.",
+      "zh": "{0} 个包裹已存入仓库。",
+      "text": "패키지 {0}개를 창고에 넣었습니다."
+    },
+    "PackageBank.Texts.StoredAll.Many": {
+      "en": "{0} packages put in the bank.",
+      "zh": "{0} 个包裹已存入仓库。",
+      "text": "패키지 {0}개를 창고에 넣었습니다.",
+      "counts": {
+        "other": "패키지 {0}개를 창고에 넣었습니다."
+      }
+    },
+    "PackageBank.Texts.TakenOutAll.One": {
+      "en": "{0} package taken out of the bank.",
+      "zh": "{0} 个包裹已从仓库取出。",
+      "text": "패키지 {0}개를 창고에서 꺼냈습니다."
+    },
+    "PackageBank.Texts.TakenOutAll.Many": {
+      "en": "{0} packages taken out of the bank.",
+      "zh": "{0} 个包裹已从仓库取出。",
+      "text": "패키지 {0}개를 창고에서 꺼냈습니다.",
+      "counts": {
+        "other": "패키지 {0}개를 창고에서 꺼냈습니다."
+      }
     },
     "PackageBank.Texts.PageCounts.spotsFree.One": {
       "en": "{0} free package spot in the yard",

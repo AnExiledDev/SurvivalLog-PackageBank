@@ -8,8 +8,9 @@ Your yard only has so many package spots. Package Bank gives you somewhere to pu
 
 [size=5]Main features[/size]
 [list]
-[*][b]Bank panel[/b]: a box button at the top of the bottom-left tool column opens a panel with the packages in your yard and the packages in the bank, grouped by shelf. [b]Bank[/b] moves a package into the bank, and [b]Take out[/b] puts it back on a free package spot.[/*]
-[*][b]Shelf cards[/b]: a card for each shelf shows how full it is. Click one to show only that shelf in both lists.[/*]
+[*][b]Bank window[/b]: a box button at the top of the bottom-left tool column opens a window with the packages in your yard and the packages in the bank, grouped by shelf. [b]Bank[/b] moves a package into the bank, and [b]Take out[/b] puts it back on a free package spot. [b]Bank all[/b] and [b]Take out all[/b] move everything the list shows.[/*]
+[*][b]Shelves and search[/b]: each shelf shows how full it is. Click one to show only its packages in both lists, or type a name to find a package.[/*]
+[*][b]Package details[/b]: click a package to see what it does, its refund, the build spot it goes on, its power use, its storage slots, and its color and appearance.[/*]
 [*][b]Bank from the yard[/b]: click a package in your yard and its menu gets a [b]Bank[/b] entry beside Install and Return.[/*]
 [*][b]Pack up placed furniture[/b]: click a piece of furniture in your home that the Layout screen lets you both move and remove, and its menu gets a [b]Pack up[/b] entry. The piece turns back into its package, in its color and with its appearance (a Christmas one, say). The package goes on a free package spot in the yard, or into the bank when the yard is full. The shop's Refund pays the current price for it. A storage piece has to be empty first, and when the game won't let a piece come down, the entry says why. A coop, cage, rat box or fish pond can only be packed up with no animals, eggs or upgrades in it, because the game throws those away. A coop or cage's manure goes into your inventory first as Basic Fertilizer, the same as its Clean All button, and if your inventory runs out of room, the piece stays put. Your dog's only doghouse can't be packed up, because losing it costs the dog Mood and Intimacy. Story pieces can be packed up too, with a warning.[/*]
 [*][b]Spots where house furniture stood[/b]: some of the house furniture (cabinets, workbenches, the radio and more) doesn't stand on a build spot. Once one is packed up or removed, nothing can go where it stood. Turn on SpotsWhereFixturesStood and a build spot of its size opens there, so its package or anything else that size can go back.[/*]
@@ -19,18 +20,18 @@ Your yard only has so many package spots. Package Bank gives you somewhere to pu
 [*][b]Story Items[/b]: free one-off packages, such as the Recorder from the hospital, go on their own shelf with no limit.[/*]
 [*][b]Defenses[/b]: sandbags, spike barriers and the other defense packages go on a Defenses shelf of their own, 4 by default. With Defense Manager 0.9.0 or newer, you can install a banked defense straight from Defense Manager's panel.[/*]
 [*][b]Greyed-out buttons say why[/b]: a button you can't use shows the reason, like a full shelf or no free package spot.[/*]
-[*][b]UI size[/b]: Exiled's Toolkit's UI size setting draws the bank panel bigger or smaller, as long as it still fits on the screen. Package Bank's own UiScale setting can set a size for this mod alone.[/*]
+[*][b]UI size[/b]: Exiled's Toolkit's UI size setting draws the bank window bigger or smaller, as long as it still fits on the screen. Package Bank's own UiScale setting can set a size for this mod alone.[/*]
 [/list]
 
 [size=5]Hotkeys[/size]
 [list]
-[*][b]Esc[/b]: close the panel.[/*]
+[*][b]Esc[/b]: close the window.[/*]
 [/list]
-There is no hotkey to open the panel. Use the HUD button.
+There is no hotkey to open the window. Use the HUD button.
 
 The bank is kept in your save file. A new loop empties it, so take out anything you want to keep before starting one.
 
-Works in English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.
+Works in English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.
 
 [size=5]Known issues[/size]
 [list]
@@ -42,7 +43,7 @@ Works in English, Chinese, Korean, Japanese, Russian and French. Korean, Japanes
 [*]A packed-up piece loses its custom name, because a package has no name of its own.[/*]
 [*]A packed-up piece keeps its appearance, such as a Christmas one, in the yard, in the bank and when you install it again. Without the mod it comes back as the original version. You still own the appearance and can put it on again.[/*]
 [*]A package being moved or installed can't be banked. Packages in the car's spot and the boxes by the doors can't be banked either.[/*]
-[*]On an expedition the panel and the HUD button are hidden.[/*]
+[*]On an expedition the window and the HUD button are hidden.[/*]
 [*]Banked packages are not in the yard, so the preparation checklist in the countdown before the disaster does not count them.[/*]
 [/list]
 
@@ -51,9 +52,9 @@ Works in English, Chinese, Korean, Japanese, Russian and French. Korean, Japanes
 
 [size=5]Requirements[/size]
 [list]
-[*]Survival Log 1.2.24806. A game update can break it until the mod is updated.[/*]
+[*]Survival Log 1.2.25264. A game update can break it until the mod is updated.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]. Install it first.[/*]
-[*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.38.0 or newer. Package Bank does not load without it. It shows Package Bank's messages as toasts while the bank panel is closed, applies settings changed on the Mod Manager's Mods screen without a restart, and its UI size setting sizes the bank panel.[/*]
+[*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.51.0 or newer. Package Bank does not load without it. It shows Package Bank's messages as toasts while the bank window is closed, applies settings changed on the Mod Manager's Mods screen without a restart, and its UI size setting sizes the bank window.[/*]
 [*]Optional: [url=https://www.nexusmods.com/survivallog/mods/73]Mod Manager[/url]. With it, you can change every setting in game on its Mods screen and see what each one does, without opening the config file.[/*]
 [/list]
 
@@ -91,8 +92,9 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-PackageBa
 
 [size=5]主要功能[/size]
 [list]
-[*][b]仓库面板[/b]：左下角工具栏顶部的箱子按钮打开面板，按类别分组列出屋外空地上的包裹和仓库中的包裹。[b]存入[/b]把包裹放进仓库，[b]取出[/b]把它放回空的包裹位。[/*]
-[*][b]类别卡片[/b]：每个类别一张卡片，显示已存了多少。点击卡片后，两边的列表只显示这一类。[/*]
+[*][b]仓库窗口[/b]：左下角工具栏顶部的箱子按钮打开窗口，按类别分组列出屋外空地上的包裹和仓库中的包裹。[b]存入[/b]把包裹放进仓库，[b]取出[/b]把它放回空的包裹位。[b]全部存入[/b]和[b]全部取出[/b]会移动列表中显示的所有包裹。[/*]
+[*][b]类别和搜索[/b]：每个类别都显示已存了多少。点击一个类别后，两边的列表只显示这一类，也可以输入名称来查找包裹。[/*]
+[*][b]包裹详情[/b]：点击包裹可以查看它的用途、退款金额、安装位置、用电量、储物格数，以及颜色和外观。[/*]
 [*][b]在屋外空地上存入[/b]：点击屋外空地上的包裹，弹出的菜单中会多出[b]存入[/b]选项。[/*]
 [*][b]把摆好的家具打包[/b]：点击家中一件在「布局」界面里既能「移动」又能「移除」的家具，弹出的菜单中会多出[b]打包[/b]选项。家具会变回包裹，保留颜色和外观（比如圣诞外观），放在屋外空地上空的包裹位上，屋外空地满了就存入仓库。商店的退货按钮会按当前价格退款。储物家具要先清空。游戏不允许拆下某件家具时，选项会说明原因。禽舍、兽笼、鼠箱和鱼池里有动物、蛋或升级时不能打包，因为游戏会把它们丢掉。禽舍和兽笼里的粪肥会先变成基础肥料放进你的背包，和「全部清理」按钮一样。背包放不下时，家具会留在原地。狗唯一的狗屋也不能打包，因为拆掉它会让狗心情变差，亲密下降。剧情家具也可以打包，但会有提醒。[/*]
 [*][b]房子原有家具的位置[/b]：房子自带的部分家具（柜子、工作台、收音机等）不在建造位上。打包或拆除后，原位置就放不了任何东西。打开 SpotsWhereFixturesStood 后，原位置会出现一个同尺寸的建造位，可以把它的包裹或其他同尺寸家具放回去。[/*]
@@ -102,18 +104,18 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-PackageBa
 [*][b]剧情物品[/b]：免费的一次性包裹（例如医院里的记录仪）有单独的类别，不限数量。[/*]
 [*][b]防御设施[/b]：沙包、尖刺障碍等防御设施包裹有单独的类别，默认 4 个。使用 Defense Manager 0.9.0 或更新版本时，可以直接在 Defense Manager 的面板中安装仓库里的防御设施。[/*]
 [*][b]变灰的按钮会说明原因[/b]：不能用的按钮会显示原因，例如这一类已存满或没有空的包裹位。[/*]
-[*][b]界面大小[/b]：Exiled's Toolkit 的界面大小设置可以放大或缩小仓库面板，只要面板还能完整显示在屏幕上。也可以用 Package Bank 自己的 UiScale 设置单独调整本模组的大小。[/*]
+[*][b]界面大小[/b]：Exiled's Toolkit 的界面大小设置可以放大或缩小仓库窗口，只要窗口还能完整显示在屏幕上。也可以用 Package Bank 自己的 UiScale 设置单独调整本模组的大小。[/*]
 [/list]
 
 [size=5]快捷键[/size]
 [list]
-[*][b]Esc[/b]：关闭面板。[/*]
+[*][b]Esc[/b]：关闭窗口。[/*]
 [/list]
-没有打开面板的快捷键，请使用 HUD 按钮。
+没有打开窗口的快捷键，请使用 HUD 按钮。
 
 仓库保存在你的存档里。开始新的轮回会清空仓库，开始前请先取出想保留的包裹。
 
-支持英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译，需要 Exiled's Toolkit 0.47.0 或更高版本。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。
+支持英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。
 
 [size=5]已知问题[/size]
 [list]
@@ -125,7 +127,7 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-PackageBa
 [*]家具打包后会失去自定义名称，因为包裹没有自己的名称。[/*]
 [*]家具打包后会保留外观（比如圣诞外观），在屋外空地上、仓库里和重新安装后都在。没有此模组时，重新安装后是原版。外观仍归你所有，可以再换上。[/*]
 [*]正在搬运或安装的包裹不能存入。车位上的包裹和门口的箱子也不能存入。[/*]
-[*]外出探索时，面板和 HUD 按钮会隐藏。[/*]
+[*]外出探索时，窗口和 HUD 按钮会隐藏。[/*]
 [*]仓库中的包裹不在屋外空地上，灾前倒计时中的准备清单不会把它们计算在内。[/*]
 [/list]
 
@@ -133,9 +135,9 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-PackageBa
 
 [size=5]前置要求[/size]
 [list]
-[*]Survival Log 1.2.24806。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
+[*]Survival Log 1.2.25264。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]，请先安装。[/*]
-[*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.38.0 或更新版本。没有它本模组不会加载。仓库面板关闭时，它把 Package Bank 的消息显示为弹出通知。它还让在 Mod Manager 的「模组」界面修改的设置无需重启即可生效，它的界面大小设置也能调整仓库面板的大小。[/*]
+[*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.51.0 或更新版本。没有它本模组不会加载。仓库窗口关闭时，它把 Package Bank 的消息显示为弹出通知。它还让在 Mod Manager 的「模组」界面修改的设置无需重启即可生效，它的界面大小设置也能调整仓库窗口的大小。[/*]
 [*]可选：[url=https://www.nexusmods.com/survivallog/mods/73]Mod Manager[/url]。装了它，可以在游戏里它的「模组」界面修改每项设置，并看到每项的说明，不用打开配置文件。[/*]
 [/list]
 
