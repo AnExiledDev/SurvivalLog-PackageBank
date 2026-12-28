@@ -27,6 +27,7 @@ internal sealed class GameBank : IBankGame
 
     private static readonly Comparison<HomeSpot> ById = (a, b) => a.Id.CompareTo(b.Id);
 
+    private readonly HashSet<int> _giftsWatched = new();
     private readonly Action<string> _log;
     private readonly GameShop _shop;
     private readonly HomeFixtures _fixtures;
@@ -864,6 +865,8 @@ internal sealed class GameBank : IBankGame
         print.Add(_shop.Print());
         print.Add((int)MathF.Round(LeadingRole.GetFurnitureBuyDiscountRatio() * 1000f));
 
+        foreach (var gift in _giftsWatched) print.Add(BagFurniture.HasFullPurchaseGiftInBag(gift, role.InstanceId));
+
         var menuOn = MenuOpenOn();
 
         print.Add(menuOn ?? 0);
@@ -907,9 +910,9 @@ internal sealed class GameBank : IBankGame
 
         var contents = Contents(counters);
         var scope = (config.Pointer, GameLanguage.IsChinese(), Icons() != null);
-        var discount = LeadingRole.GetFurnitureBuyDiscountRatio();
+        var shop = new ShopTerms(LeadingRole.GetFurnitureBuyDiscountRatio(), role.InstanceId);
         var facts = new Dictionary<int, PackageFacts>();
-        var home = ReadHome(config, agents, build, scope, contents.Looks, discount, facts);
+        var home = ReadHome(config, agents, build, scope, contents.Looks, shop, facts);
         var banked = new List<BankedPackage>(contents.Entries.Count);
 
         foreach (var entry in contents.Entries)
@@ -919,7 +922,7 @@ internal sealed class GameBank : IBankGame
             NoteFacts(facts, entry.ConfigId, info);
             banked.Add(new BankedPackage(entry, info.Name, info.Icon, info.Size)
             {
-                Traits = TraitsOf(config, entry.ConfigId, entry.Dye, entry.Skin, entry.IsPurchased, entry.Paid, discount),
+                Traits = TraitsOf(config, entry.ConfigId, entry.Dye, entry.Skin, entry.IsPurchased, entry.Paid, shop),
             });
         }
 
@@ -1068,7 +1071,7 @@ internal sealed class GameBank : IBankGame
     };
 
     /// <summary>Only the yard's numbered spots: the car's spot and the boxes by the doors are left alone.</summary>
-    private List<HomePackage> ReadHome(ConfigManager config, AgentManager agents, BuildComponent build, (IntPtr, bool, bool) scope, IReadOnlyDictionary<long, int> looks, float discount, Dictionary<int, PackageFacts> facts)
+    private List<HomePackage> ReadHome(ConfigManager config, AgentManager agents, BuildComponent build, (IntPtr, bool, bool) scope, IReadOnlyDictionary<long, int> looks, ShopTerms shop, Dictionary<int, PackageFacts> facts)
     {
         var home = new List<HomePackage>();
         var points = build._PackagePointMap_k__BackingField;
@@ -1103,7 +1106,7 @@ internal sealed class GameBank : IBankGame
                 bag._DyeSlot_k__BackingField,
                 skin)
             {
-                Traits = TraitsOf(config, spot.ConfigId, bag._DyeSlot_k__BackingField, skin, isPurchased, paid, discount),
+                Traits = TraitsOf(config, spot.ConfigId, bag._DyeSlot_k__BackingField, skin, isPurchased, paid, shop),
             });
         }
 
@@ -1124,11 +1127,11 @@ internal sealed class GameBank : IBankGame
         facts[configId] = new PackageFacts(info.Description, info.Spot, power, info.Cells);
     }
 
-    private PackageTraits TraitsOf(ConfigManager config, int configId, int dyeSlot, int skin, bool isPurchased, int paid, float discount)
+    private PackageTraits TraitsOf(ConfigManager config, int configId, int dyeSlot, int skin, bool isPurchased, int paid, ShopTerms shop)
     {
         if (dyeSlot == 0 && skin == 0 && !isPurchased) return PackageTraits.Plain;
 
-        return new PackageTraits(ColorOf(dyeSlot), LookOf(config, skin), isPurchased ? RefundOf(Row(config, configId), paid, discount) : null);
+        return new PackageTraits(ColorOf(dyeSlot), LookOf(config, skin), isPurchased ? RefundOf(Row(config, configId), paid, shop) : null);
     }
 
     private static PackageColor? ColorOf(int dyeSlot)
@@ -1150,12 +1153,24 @@ internal sealed class GameBank : IBankGame
         return GameNames.Translate(config, row.Name) ?? GameNames.NonEmpty(row.Name_Local);
     }
 
-    /// <summary>What the shop gives back, worked out as BagFurniture.ReturnToShop does. It refuses pets, so they get none.</summary>
-    private static int? RefundOf(Config_Furniture? row, int paid, float discount)
+    /// <summary>
+    /// What the shop gives back, worked out as BagFurniture.ReturnToShop does. It refuses pets, and furniture that came
+    /// with a gift the player no longer has in full, so those get none.
+    /// </summary>
+    private int? RefundOf(Config_Furniture? row, int paid, ShopTerms shop)
     {
         if (row == null || GameKey.IsPetAdoptFurniture(row)) return null;
+        if (row.PurchaseRewardSetId > 0 && !HasGift(row.PurchaseRewardSetId, shop.BuyerId)) return null;
 
-        return paid >= 0 ? paid : FurniturePriceRule.CalcPrice(row.FurniturePrice, 0f, discount);
+        return paid >= 0 ? paid : FurniturePriceRule.CalcPrice(row.FurniturePrice, 0f, shop.Discount);
+    }
+
+    /// <summary>Whether the player still has all of a purchase's gift. The gift is watched from then on, as using it up moves no package.</summary>
+    private bool HasGift(int rewardSetId, long buyerId)
+    {
+        _giftsWatched.Add(rewardSetId);
+
+        return BagFurniture.HasFullPurchaseGiftInBag(rewardSetId, buyerId);
     }
 
     /// <summary>
@@ -1419,4 +1434,7 @@ internal sealed class GameBank : IBankGame
         public string Spot { get; init; } = "";
         public int Cells { get; init; }
     }
+
+    /// <summary>What a refund is worked out with: the shop's discount and who bought the furniture.</summary>
+    private readonly record struct ShopTerms(float Discount, long BuyerId);
 }

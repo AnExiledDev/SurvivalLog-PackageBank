@@ -37,6 +37,9 @@ public abstract record PageCommand
     /// <summary>The Bank button beside a row of the build shop's package list.</summary>
     public sealed record StoreShopRow(int Index) : PageCommand;
 
+    /// <summary>A text box in the window took the keyboard (true) or let it go (false).</summary>
+    public sealed record Focus(bool IsTyping) : PageCommand;
+
     /// <summary>The page script just installed itself.</summary>
     public sealed record Ready : PageCommand;
 
@@ -64,6 +67,7 @@ public abstract record PageCommand
         {
             ("toggle", 1) => new Toggle(),
             ("close", 1) => new Close(),
+            ("focus", 2) when parts[1] is "0" or "1" => new Focus(parts[1] == "1"),
             ("store", 2) when long.TryParse(parts[1], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var id) => new Store(id),
             ("takeout", 2) when TryNumber(parts[1], out var slot) => new TakeOut(slot),
             ("storeall", 2) when TryNumbers(parts[1], out var ids) => new StoreAll(ids),

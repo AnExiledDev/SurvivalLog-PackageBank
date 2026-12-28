@@ -28,6 +28,7 @@ internal sealed class BankSession
 
     private float _nextRefreshAt;
     private BankBatch? _batch;
+    private readonly WebKeyboard _keyboard = new();
     private bool _isOpen;
     private bool _watchesMenuEveryFrame = true;
     private long? _menuOpenOn;
@@ -157,7 +158,12 @@ internal sealed class BankSession
             case PageCommand.TakeOut takeOut:
                 Press($"take out slot {takeOut.Slot}", () => BankRun.TakeOut(_game, takeOut.Slot));
                 break;
+            case PageCommand.Focus focus:
+                if (focus.IsTyping) _keyboard.Claim();
+                else _keyboard.Release();
+                break;
             case PageCommand.Ready:
+                _keyboard.Release();
                 _log("page script ready");
                 _page.Reloaded();
                 _feed.PageReloaded();
@@ -211,6 +217,7 @@ internal sealed class BankSession
         if (!_isOpen) return;
 
         _isOpen = false;
+        _keyboard.Release();
         InputGate.Closed(WindowName);
         _page.Close();
     }

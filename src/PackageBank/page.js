@@ -95,6 +95,14 @@
     (window.ExiledToolkitReady = window.ExiledToolkitReady || []).push(fn);
   }
 
+  // The game keeps the web view's keyboard off, so the plugin turns it on while a text box has focus.
+  function typing(box) {
+    if (state.typing === box) return;
+
+    state.typing = box;
+    send('focus|' + (box ? '1' : '0'));
+  }
+
   // One press at a time: a double click would otherwise bank two packages. Every press is answered by a status line,
   // which frees the buttons; the timer frees them anyway if that answer never comes.
   function sendAction(message) {
@@ -300,6 +308,8 @@
 
     root.addEventListener('click', onClick);
     root.addEventListener('input', onInput);
+    root.addEventListener('focusin', function (e) { typing(e.target.tagName === 'INPUT' ? e.target : null); });
+    root.addEventListener('focusout', function () { typing(null); });
     // Clicks inside the window must not reach the game pages underneath; the mask itself closes nothing on purpose.
     root.addEventListener('mousedown', function (e) { e.stopPropagation(); });
     // Error events do not bubble, so they are caught on the way down.

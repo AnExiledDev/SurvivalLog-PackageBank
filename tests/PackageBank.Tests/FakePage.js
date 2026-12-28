@@ -108,7 +108,7 @@ var FakeElement = class {
 
   setAttribute(name, value) { this.attrs[name] = String(value); }
 
-  blur() {}
+  blur() { fire(this, 'focusout'); }
 
   removeAttribute(name) { delete this.attrs[name]; }
 

@@ -272,8 +272,10 @@ public class PageScriptTests
         page.Search("lamp");
         page.Click("panelButton('all', 'home')");
 
-        Assert.Equal(new[] { bed.Id, lamp.Id }, Assert.IsType<PageCommand.StoreAll>(page.Sent[0]).PackageIds);
-        Assert.Equal(new[] { lamp.Id }, Assert.IsType<PageCommand.StoreAll>(page.Sent[1]).PackageIds);
+        var banked = page.Sent.OfType<PageCommand.StoreAll>().ToArray();
+
+        Assert.Equal(new[] { bed.Id, lamp.Id }, banked[0].PackageIds);
+        Assert.Equal(new[] { lamp.Id }, banked[1].PackageIds);
     }
 
     [Fact]
@@ -1003,5 +1005,21 @@ public class PageScriptTests
 
         Assert.True(page.Is("document.getElementById('pb-style').textContent.indexOf('.pb-win') >= 0"));
         Assert.Equal("pb-root", page.Text("window.__exiledUiWait[0][0].id"));
+    }
+
+    [Fact]
+    public void Typing_in_the_search_box_asks_for_the_keyboard_and_closing_gives_it_back()
+    {
+        var page = new PageScript();
+
+        page.Open(ViewOf(Yard(out _, out _)));
+
+        page.Search("bed");
+
+        Assert.Equal(new PageCommand[] { new PageCommand.Focus(true) }, page.Sent.Where(command => command is PageCommand.Focus));
+
+        page.Run("window.__slpkgbank.close()");
+
+        Assert.Equal(new PageCommand[] { new PageCommand.Focus(true), new PageCommand.Focus(false) }, page.Sent.Where(command => command is PageCommand.Focus));
     }
 }
