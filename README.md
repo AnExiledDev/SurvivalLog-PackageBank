@@ -20,7 +20,7 @@ A BepInEx mod for Survival Log. Store furniture packages from your yard in a ban
 - **Greyed-out buttons say why:** when a shelf is full, its group in the yard list says `bank full`. When the yard has no free package spot, a notice at the top of the bank list says so. A package being moved or installed says so on its row.
 - **UI size:** Exiled's Toolkit's UI size setting (`UiScale`) draws the bank window bigger or smaller, as long as it still fits on the screen. The HUD button and the Bank buttons in the build shop and the click menu stay the same size as the game's buttons. Package Bank's own `UiScale` under Interface sets a size for this mod alone. At 0, the default, it follows the Toolkit's.
 
-Works in English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's `Language` setting.
+Works in English, Chinese, Korean, Japanese, Russian, French and Spanish. Korean, Japanese, Russian, French and Spanish are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's `Language` setting.
 
 ## Good to know
 
@@ -63,7 +63,7 @@ See [CONFIG.md](CONFIG.md). Each world can keep its own size limits. Pick them f
 
 ## Troubleshooting
 
-The mod writes `BepInEx\package-bank.log`. A working install logs `===== Package Bank 0.9.0 started` when the game starts. If the HUD button never shows, check that line and look for errors in `BepInEx\LogOutput.log`.
+The mod writes `BepInEx\package-bank.log`. A working install logs `===== Package Bank 0.9.1 started` when the game starts. If the HUD button never shows, check that line and look for errors in `BepInEx\LogOutput.log`.
 
 ## Feedback
 

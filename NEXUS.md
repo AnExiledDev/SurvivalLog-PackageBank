@@ -31,7 +31,7 @@ There is no hotkey to open the window. Use the HUD button.
 
 The bank is kept in your save file. A new loop empties it, so take out anything you want to keep before starting one.
 
-Works in English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.
+Works in English, Chinese, Korean, Japanese, Russian, French and Spanish. Korean, Japanese, Russian, French and Spanish are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.
 
 [size=5]Known issues[/size]
 [list]
@@ -115,7 +115,7 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-PackageBa
 
 仓库保存在你的存档里。开始新的轮回会清空仓库，开始前请先取出想保留的包裹。
 
-支持英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。
+支持英文、中文、韩文、日文、俄文、法文和西班牙文。韩文、日文、俄文、法文和西班牙文是机器翻译。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。
 
 [size=5]已知问题[/size]
 [list]

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1
+
+- Now in Spanish too. This is a machine translation. For Spanish you need Exiled's Toolkit 0.53.1 or later.
+
 ## 0.9.0
 
 - The bank window has a new look that matches Cooking Hub, Crafting Hub and Storage Hub. The shelves are on the left, your yard and the bank are side by side in the middle, and the package you click is on the right.

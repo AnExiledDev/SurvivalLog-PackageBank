@@ -1,0 +1,491 @@
+{
+  "format": 1,
+  "language": "es-ES",
+  "name": "Español",
+  "author": "Exiled",
+  "machine": true,
+  "entries": {
+    "PackageBank.Texts.NoGame": {
+      "en": "Load a game first.",
+      "zh": "请先载入游戏。",
+      "text": "Primero carga una partida."
+    },
+    "PackageBank.Texts.NotHome": {
+      "en": "Go home first: your packages are there.",
+      "zh": "请先回家：你的包裹在那里。",
+      "text": "Ve primero a casa: tus paquetes están allí."
+    },
+    "PackageBank.Texts.Gone": {
+      "en": "That package is gone.",
+      "zh": "这个包裹已经不在了。",
+      "text": "Ese paquete ya no está."
+    },
+    "PackageBank.Texts.NotBankable": {
+      "en": "{0} can't go in the bank.",
+      "zh": "{0}无法存入仓库。",
+      "text": "{0} no puede ir al almacén."
+    },
+    "PackageBank.Texts.Busy": {
+      "en": "{0} is being moved or installed.",
+      "zh": "{0}正在搬运或安装。",
+      "text": "Se está moviendo o instalando: {0}."
+    },
+    "PackageBank.Texts.Full": {
+      "en": "The bank is full for {0} packages ({1} of {1}).",
+      "zh": "仓库的{0}包裹已存满（{1}/{1}）。",
+      "text": "No caben más paquetes en el almacén, tipo {0} ({1} de {1})."
+    },
+    "PackageBank.Texts.Stored": {
+      "en": "{0} put in the bank.",
+      "zh": "{0}已存入仓库。",
+      "text": "Guardado en el almacén: {0}."
+    },
+    "PackageBank.Texts.NoSpot": {
+      "en": "No free package spot at home: install, refund or bank a package first.",
+      "zh": "家里没有空的包裹位置：请先安装、退货或存入一个包裹。",
+      "text": "No hay sitio para paquetes en casa: instala, devuelve o almacena antes uno."
+    },
+    "PackageBank.Texts.TakenOut": {
+      "en": "{0} taken out of the bank.",
+      "zh": "{0}已从仓库取出。",
+      "text": "Sacado del almacén: {0}."
+    },
+    "PackageBank.Texts.HoldsItems": {
+      "en": "Empty {0} first: it still holds items.",
+      "zh": "请先清空{0}：里面还有物品。",
+      "text": "Vacía primero {0}: aún contiene objetos."
+    },
+    "PackageBank.Texts.Blocked": {
+      "en": "{0} can't be packed up right now: {1}",
+      "zh": "{0}现在无法打包：{1}",
+      "text": "Ahora no se puede empaquetar {0}: {1}"
+    },
+    "PackageBank.Texts.LosesAnimals": {
+      "en": "Take the animals and eggs out of {0} first: packing it up would lose them.",
+      "zh": "请先取出{0}里的动物和蛋：打包会让它们消失。",
+      "text": "Saca primero los animales y los huevos de {0}: al empaquetar se perderían."
+    },
+    "PackageBank.Texts.LosesUpgrades": {
+      "en": "{0} can't be packed up: its upgrades would be lost.",
+      "zh": "{0}无法打包：它的升级会丢失。",
+      "text": "No se puede empaquetar {0}: se perderían sus mejoras."
+    },
+    "PackageBank.Texts.LosesDogHome": {
+      "en": "{0} is your dog's only doghouse: packing it up would lower the dog's Mood and Intimacy. Place another doghouse first.",
+      "zh": "{0}是狗唯一的狗屋：打包会让狗心情变差，亲密下降。请先再放一个狗屋。",
+      "text": "{0} es la única caseta de tu perro: si la empaquetas, bajarán su estado de ánimo y su afinidad. Coloca antes otra caseta."
+    },
+    "PackageBank.Texts.ManureLeft": {
+      "en": "Your inventory has no room for all the Basic Fertilizer from the manure in {0}, so it stays put. Make room and pack it up again.",
+      "zh": "背包放不下{0}里的粪肥清理出的全部基础肥料，所以它留在原地。请腾出空间后再打包。",
+      "text": "En tu inventario no cabe todo el abono básico de los excrementos de {0}, así que se queda donde está. Haz espacio y vuelve a empaquetar."
+    },
+    "PackageBank.Texts.NoRoom": {
+      "en": "No free package spot in the yard, and no room in the bank for {0}.",
+      "zh": "屋外空地上没有空的包裹位置，仓库也放不下{0}。",
+      "text": "No hay sitio para paquetes en el patio ni espacio en el almacén para {0}."
+    },
+    "PackageBank.Texts.PackedUp": {
+      "en": "{0} packed up. Its package is in the yard.",
+      "zh": "{0}已打包，包裹在屋外空地上。",
+      "text": "Empaquetado: {0}. El paquete está en el patio."
+    },
+    "PackageBank.Texts.PackedUpIntoBank": {
+      "en": "{0} packed up into the bank: the yard had no free package spot.",
+      "zh": "{0}已打包存入仓库：屋外空地上没有空的包裹位置。",
+      "text": "Empaquetado y guardado en el almacén: {0}. No había sitio para paquetes en el patio."
+    },
+    "PackageBank.Texts.LayoutNote": {
+      "en": "Leave Layout to install it.",
+      "zh": "退出「布局」后才能安装它。",
+      "text": "Sal de «Distribución» para instalarlo."
+    },
+    "PackageBank.Texts.StoryNote": {
+      "en": "The story uses it: install it again if the story gets stuck.",
+      "zh": "剧情会用到它：如果剧情卡住，请重新安装。",
+      "text": "La historia lo usa: vuelve a instalarlo si la historia se atasca."
+    },
+    "PackageBank.Texts.Source": {
+      "en": "Package Bank",
+      "zh": "包裹仓库",
+      "text": "Package Bank"
+    },
+    "PackageBank.Texts.Failed": {
+      "en": "Package Bank failed, see BepInEx/package-bank.log.",
+      "zh": "Package Bank 出错，详见 BepInEx/package-bank.log。",
+      "text": "Package Bank ha fallado, mira BepInEx/package-bank.log."
+    },
+    "PackageBank.Texts.Large": {
+      "en": "large",
+      "zh": "大型",
+      "text": "grande"
+    },
+    "PackageBank.Texts.Medium": {
+      "en": "medium",
+      "zh": "中型",
+      "text": "mediano"
+    },
+    "PackageBank.Texts.Small": {
+      "en": "small",
+      "zh": "小型",
+      "text": "pequeño"
+    },
+    "PackageBank.Texts.Story": {
+      "en": "story",
+      "zh": "剧情",
+      "text": "historia"
+    },
+    "PackageBank.Texts.Defense": {
+      "en": "defense",
+      "zh": "防御设施",
+      "text": "defensa"
+    },
+    "PackageBank.Texts.Page.tip": {
+      "en": "Store packages for later and take them out again",
+      "zh": "把包裹存起来，需要时再取出",
+      "text": "Almacena paquetes para más tarde y vuelve a sacarlos"
+    },
+    "PackageBank.Texts.Page.counts": {
+      "en": "{0} in the yard, {1} in the bank",
+      "zh": "屋外空地上 {0} 个，仓库中 {1} 个",
+      "text": "{0} en el patio, {1} en el almacén"
+    },
+    "PackageBank.Texts.Page.inYard": {
+      "en": "In the yard",
+      "zh": "屋外空地上",
+      "text": "En el patio"
+    },
+    "PackageBank.Texts.Page.inBankTitle": {
+      "en": "In the bank",
+      "zh": "仓库中",
+      "text": "En el almacén"
+    },
+    "PackageBank.Texts.Page.inBank": {
+      "en": "In the bank ({0})",
+      "zh": "仓库中（{0}）",
+      "text": "En el almacén ({0})"
+    },
+    "PackageBank.Texts.Page.bank": {
+      "en": "Bank",
+      "zh": "存入",
+      "text": "Almacenar"
+    },
+    "PackageBank.Texts.Page.takeOut": {
+      "en": "Take out",
+      "zh": "取出",
+      "text": "Sacar"
+    },
+    "PackageBank.Texts.Page.large": {
+      "en": "Large",
+      "zh": "大型",
+      "text": "Grande"
+    },
+    "PackageBank.Texts.Page.medium": {
+      "en": "Medium",
+      "zh": "中型",
+      "text": "Media"
+    },
+    "PackageBank.Texts.Page.small": {
+      "en": "Small",
+      "zh": "小型",
+      "text": "Pequeño"
+    },
+    "PackageBank.Texts.Page.story": {
+      "en": "Story Items",
+      "zh": "剧情物品",
+      "text": "Objetos de historia"
+    },
+    "PackageBank.Texts.Page.defense": {
+      "en": "Defenses",
+      "zh": "防御设施",
+      "text": "Defensas"
+    },
+    "PackageBank.Texts.Page.noLimit": {
+      "en": "No limit",
+      "zh": "无上限",
+      "text": "Sin límite"
+    },
+    "PackageBank.Texts.Page.noRefund": {
+      "en": "Not refundable",
+      "zh": "不可退货",
+      "text": "Sin devolución"
+    },
+    "PackageBank.Texts.Page.busy": {
+      "en": "Being moved or installed",
+      "zh": "正在搬运或安装",
+      "text": "Se está moviendo o instalando"
+    },
+    "PackageBank.Texts.Page.notBankable": {
+      "en": "Can't be banked",
+      "zh": "无法存入",
+      "text": "No se puede almacenar"
+    },
+    "PackageBank.Texts.Page.full": {
+      "en": "Bank full for this size",
+      "zh": "该尺寸已存满",
+      "text": "Almacén lleno para este tamaño"
+    },
+    "PackageBank.Texts.Page.shelfFull": {
+      "en": "bank full",
+      "zh": "仓库已满",
+      "text": "almacén lleno"
+    },
+    "PackageBank.Texts.Page.noSpot": {
+      "en": "No free package spot",
+      "zh": "没有空的包裹位置",
+      "text": "No hay sitio para paquetes"
+    },
+    "PackageBank.Texts.Page.noSpotNote": {
+      "en": "No free package spot in the yard. Install, refund or bank a package to make room, then take one out.",
+      "zh": "屋外空地上没有空的包裹位置。请先安装、退货或存入一个包裹腾出位置，再取出。",
+      "text": "No hay sitio para paquetes en el patio. Instala, devuelve o almacena uno para hacer sitio y luego saca otro."
+    },
+    "PackageBank.Texts.Page.emptyHome": {
+      "en": "No packages in the yard.",
+      "zh": "屋外空地上没有包裹。",
+      "text": "No hay paquetes en el patio."
+    },
+    "PackageBank.Texts.Page.emptyHomeHint": {
+      "en": "Packages you buy in the build shop land here.",
+      "zh": "在建造商店买的包裹会出现在这里。",
+      "text": "Los paquetes que compras en la tienda de construcción llegan aquí."
+    },
+    "PackageBank.Texts.Page.emptyBank": {
+      "en": "The bank is empty.",
+      "zh": "仓库是空的。",
+      "text": "El almacén está vacío."
+    },
+    "PackageBank.Texts.Page.emptyBankHint": {
+      "en": "Press Bank on a package in the yard to store it here.",
+      "zh": "在屋外空地的包裹上按「存入」，就能把它存到这里。",
+      "text": "Pulsa «Almacenar» en un paquete del patio para guardarlo aquí."
+    },
+    "PackageBank.Texts.Page.emptyShelf": {
+      "en": "Nothing from the {0} shelf here.",
+      "zh": "这里没有「{0}」类的包裹。",
+      "text": "Aquí no hay nada de la sección {0}."
+    },
+    "PackageBank.Texts.Page.escClose": {
+      "en": "Esc to close",
+      "zh": "按 Esc 关闭",
+      "text": "Esc para cerrar"
+    },
+    "PackageBank.Texts.Page.packUp": {
+      "en": "Pack up",
+      "zh": "打包",
+      "text": "Empaquetar"
+    },
+    "PackageBank.Texts.Page.holdsItems": {
+      "en": "Empty it first: it still holds items",
+      "zh": "请先清空：里面还有物品",
+      "text": "Vacíalo primero: aún contiene objetos"
+    },
+    "PackageBank.Texts.Page.losesAnimals": {
+      "en": "Take the animals and eggs out first",
+      "zh": "请先取出动物和蛋",
+      "text": "Saca primero los animales y los huevos"
+    },
+    "PackageBank.Texts.Page.losesUpgrades": {
+      "en": "Its upgrades would be lost",
+      "zh": "它的升级会丢失",
+      "text": "Se perderían sus mejoras"
+    },
+    "PackageBank.Texts.Page.losesDogHome": {
+      "en": "Your dog's only doghouse: place another one first",
+      "zh": "这是狗唯一的狗屋：请先再放一个",
+      "text": "Es la única caseta de tu perro: coloca antes otra"
+    },
+    "PackageBank.Texts.Page.noRoom": {
+      "en": "No free package spot, and no room in the bank",
+      "zh": "没有空的包裹位置，仓库也放不下",
+      "text": "No hay sitio para paquetes ni espacio en el almacén"
+    },
+    "PackageBank.Texts.Page.packToBank": {
+      "en": "Goes into the bank: the yard has no free package spot",
+      "zh": "将存入仓库：屋外空地上没有空的包裹位置",
+      "text": "Irá al almacén: no hay sitio para paquetes en el patio"
+    },
+    "PackageBank.Texts.Page.storyWarn": {
+      "en": "The story uses this. Install it again if the story gets stuck.",
+      "zh": "剧情会用到它。如果剧情卡住，请重新安装。",
+      "text": "La historia usa esto. Vuelve a instalarlo si la historia se atasca."
+    },
+    "PackageBank.Texts.Page.find": {
+      "en": "Search packages",
+      "zh": "搜索包裹",
+      "text": "Buscar paquetes"
+    },
+    "PackageBank.Texts.Page.all": {
+      "en": "All",
+      "zh": "全部",
+      "text": "Todos"
+    },
+    "PackageBank.Texts.Page.yardCount": {
+      "en": "{0} in the yard",
+      "zh": "屋外空地上 {0} 个",
+      "text": "{0} en el patio"
+    },
+    "PackageBank.Texts.Page.bankAll": {
+      "en": "Bank all",
+      "zh": "全部存入",
+      "text": "Almacenar todo"
+    },
+    "PackageBank.Texts.Page.takeAll": {
+      "en": "Take out all",
+      "zh": "全部取出",
+      "text": "Sacar todo"
+    },
+    "PackageBank.Texts.Page.noMatch": {
+      "en": "Nothing matches.",
+      "zh": "没有匹配项。",
+      "text": "Sin coincidencias."
+    },
+    "PackageBank.Texts.Page.noDetails": {
+      "en": "A package's details show here.",
+      "zh": "这里会显示包裹的详细信息。",
+      "text": "Aquí se ven los detalles de un paquete."
+    },
+    "PackageBank.Texts.Page.refund": {
+      "en": "Refund",
+      "zh": "退款",
+      "text": "Devolver"
+    },
+    "PackageBank.Texts.Page.refundFor": {
+      "en": "Refund {0}",
+      "zh": "退款 {0}",
+      "text": "Devolver por {0}"
+    },
+    "PackageBank.Texts.Page.spot": {
+      "en": "Build spot",
+      "zh": "安装位置",
+      "text": "Lugar de montaje"
+    },
+    "PackageBank.Texts.Page.power": {
+      "en": "Power",
+      "zh": "用电",
+      "text": "Electricidad"
+    },
+    "PackageBank.Texts.Page.perTick": {
+      "en": "{0} per 10 min",
+      "zh": "每 10 分钟 {0}",
+      "text": "{0} cada 10 min"
+    },
+    "PackageBank.Texts.Page.storage": {
+      "en": "Storage",
+      "zh": "储物",
+      "text": "Almacenamiento"
+    },
+    "PackageBank.Texts.Page.slots": {
+      "en": "{0} slots",
+      "zh": "{0} 格",
+      "text": "{0} espacios"
+    },
+    "PackageBank.Texts.Page.color": {
+      "en": "Color",
+      "zh": "颜色",
+      "text": "Color"
+    },
+    "PackageBank.Texts.Page.look": {
+      "en": "Look",
+      "zh": "外观",
+      "text": "Aspecto"
+    },
+    "PackageBank.Texts.StoredAll.One": {
+      "en": "{0} package put in the bank.",
+      "zh": "{0} 个包裹已存入仓库。",
+      "text": "{0} paquete guardado en el almacén."
+    },
+    "PackageBank.Texts.StoredAll.Many": {
+      "en": "{0} packages put in the bank.",
+      "zh": "{0} 个包裹已存入仓库。",
+      "text": "{0} paquetes guardados en el almacén.",
+      "counts": {
+        "one": "{0} paquete guardado en el almacén.",
+        "other": "{0} paquetes guardados en el almacén."
+      }
+    },
+    "PackageBank.Texts.TakenOutAll.One": {
+      "en": "{0} package taken out of the bank.",
+      "zh": "{0} 个包裹已从仓库取出。",
+      "text": "{0} paquete sacado del almacén."
+    },
+    "PackageBank.Texts.TakenOutAll.Many": {
+      "en": "{0} packages taken out of the bank.",
+      "zh": "{0} 个包裹已从仓库取出。",
+      "text": "{0} paquetes sacados del almacén.",
+      "counts": {
+        "one": "{0} paquete sacado del almacén.",
+        "other": "{0} paquetes sacados del almacén."
+      }
+    },
+    "PackageBank.Texts.PageCounts.spotsFree.One": {
+      "en": "{0} free package spot in the yard",
+      "zh": "屋外空地上有 {0} 个空的包裹位置",
+      "text": "{0} sitio libre para paquetes en el patio"
+    },
+    "PackageBank.Texts.PageCounts.spotsFree.Many": {
+      "en": "{0} free package spots in the yard",
+      "zh": "屋外空地上有 {0} 个空的包裹位置",
+      "text": "{0} sitios libres para paquetes en el patio",
+      "counts": {
+        "one": "{0} sitio libre para paquetes en el patio",
+        "other": "{0} sitios libres para paquetes en el patio"
+      }
+    },
+    "PackageBank.about.Name": {
+      "en": "Package Bank",
+      "zh": "包裹仓库",
+      "text": "Package Bank"
+    },
+    "PackageBank.about.Description": {
+      "en": "Store furniture packages in a bank and take them out when you need them, and pack placed furniture back into its package. A HUD button opens the bank, a yard package's click menu gets Bank, and the build shop gets a Bank button on every bought package, with the banked packages listed below. You set how many large, medium, small and defense packages the bank holds. Story items have no limit.",
+      "zh": "把家具包裹存起来，需要时再取出，还能把摆好的家具打包回包裹。HUD 按钮打开仓库，点击屋外空地上的包裹时菜单中会多出「存入」，建造商店里每个已购买的包裹旁都有「存入」按钮，列表下方还会显示仓库中的包裹。大型、中型、小型和防御设施包裹各能存多少由你设置，剧情物品不限数量。",
+      "text": "Guarda paquetes de muebles en un almacén y sácalos cuando los necesites, y vuelve a empaquetar los muebles colocados. Un botón del HUD abre el almacén, el menú de clic de los paquetes del patio incluye «Almacenar», y la tienda de construcción tiene un botón «Almacenar» en cada paquete comprado, con los paquetes almacenados en una lista debajo. Tú decides cuántos paquetes grandes, medianos, pequeños y de defensa caben en el almacén. Los objetos de historia no tienen límite."
+    },
+    "PackageBank.config.Bank.LimitBySize": {
+      "en": "Limit how many packages of each size the bank holds, set by LargeSlots, MediumSlots, SmallSlots and DefenseSlots. Set to false for no limit. Story items never have a limit.",
+      "zh": "限制仓库中每种尺寸的包裹数量，由 LargeSlots、MediumSlots、SmallSlots 和 DefenseSlots 设置。设为 false 则不限数量。剧情物品始终不限数量。",
+      "text": "Limita cuántos paquetes de cada tamaño caben en el almacén, según LargeSlots, MediumSlots, SmallSlots y DefenseSlots. Ponlo en false para no tener límite. Los objetos de historia nunca tienen límite."
+    },
+    "PackageBank.config.Bank.LargeSlots": {
+      "en": "How many large packages the bank holds while LimitBySize is on. 4 by default, from 0 to 100.",
+      "zh": "LimitBySize 开启时仓库可存放的大型包裹数量。默认 4，可设为 0 到 100。",
+      "text": "Cuántos paquetes grandes caben en el almacén mientras LimitBySize está activado. 4 de forma predeterminada, de 0 a 100."
+    },
+    "PackageBank.config.Bank.MediumSlots": {
+      "en": "How many medium packages the bank holds while LimitBySize is on. 6 by default, from 0 to 100.",
+      "zh": "LimitBySize 开启时仓库可存放的中型包裹数量。默认 6，可设为 0 到 100。",
+      "text": "Cuántos paquetes medianos caben en el almacén mientras LimitBySize está activado. 6 de forma predeterminada, de 0 a 100."
+    },
+    "PackageBank.config.Bank.SmallSlots": {
+      "en": "How many small packages the bank holds while LimitBySize is on. 8 by default, from 0 to 100.",
+      "zh": "LimitBySize 开启时仓库可存放的小型包裹数量。默认 8，可设为 0 到 100。",
+      "text": "Cuántos paquetes pequeños caben en el almacén mientras LimitBySize está activado. 8 de forma predeterminada, de 0 a 100."
+    },
+    "PackageBank.config.Bank.DefenseSlots": {
+      "en": "How many defense packages (sandbags, spike barriers and other defenses) the bank holds while LimitBySize is on. 4 by default, from 0 to 100.",
+      "zh": "LimitBySize 开启时仓库可存放的防御设施包裹（沙包、尖刺障碍等）数量。默认 4，可设为 0 到 100。",
+      "text": "Cuántos paquetes de defensa (sacos de arena, barreras de pinchos y otras defensas) caben en el almacén mientras LimitBySize está activado. 4 de forma predeterminada, de 0 a 100."
+    },
+    "PackageBank.config.Furniture.PackUp": {
+      "en": "Add Pack up to the click menu on placed furniture, to turn a piece back into its package. Set to false to take the entry away.",
+      "zh": "在已摆放家具的点击菜单中加入「打包」，把家具变回包裹。设为 false 则不显示该选项。",
+      "text": "Añade «Empaquetar» al menú de clic de los muebles colocados, para convertir un mueble otra vez en su paquete. Ponlo en false para quitar esa opción."
+    },
+    "PackageBank.config.Furniture.SpotsWhereFixturesStood": {
+      "en": "Some of the house furniture (cabinets, workbenches, the radio) stands on no build spot, so once one is packed up or removed, nothing can go where it stood. Set to true to open a build spot of its size there, so it or anything else that size can go back. Turning it off again opens no new ones; a spot with furniture on it stays.",
+      "zh": "房子自带的部分家具（柜子、工作台、收音机）不在建造位上，打包或拆除后，原位置就放不了任何东西。设为 true 则在原位置出现一个同尺寸的建造位，可以把它或其他同尺寸家具放回去。之后再关闭则不再出现新的建造位；已放了家具的建造位会保留。",
+      "text": "Algunos muebles de la casa (armarios, bancos de trabajo, la radio) no están sobre ningún hueco de construcción, así que, cuando se empaquetan o se quitan, no se puede poner nada en su lugar. Ponlo en true para abrir allí un hueco de construcción del mismo tamaño, y que el mueble u otro de ese tamaño pueda volver. Si lo desactivas, no se abren más huecos; los que tengan un mueble encima se quedan."
+    },
+    "PackageBank.config.Interface.UiScale": {
+      "en": "How big Package Bank's windows, panels and messages are, in percent, from 75 to 200. Set it to 0 to use the UiScale setting from Exiled's Toolkit instead.",
+      "zh": "Package Bank 的窗口、面板和提示的大小（百分比），范围 75 到 200。设为 0 时改用 Exiled's Toolkit 的 UiScale 设置。",
+      "text": "Tamaño de las ventanas, los paneles y los mensajes de Package Bank, en porcentaje, de 75 a 200. Ponlo en 0 para usar el ajuste UiScale de Exiled's Toolkit."
+    },
+    "PackageBank.config.Uninstall.UninstallPrep": {
+      "en": "Turn this on before you remove Package Bank, then load your save at home. Every piece standing on a spot where house furniture stood is packed into a yard package, since the game without the mod has no such spot. House furniture the game has no package for (the office clutter in the Warehouse Manager's home, for one) goes back where it stood, from the yard or the bank. Then take everything out of the bank, save, quit, and remove PackageBank.dll. package-bank.log lists every piece, and any that could not be packed or put back (one that still holds items, say).",
+      "zh": "移除 Package Bank 之前请先打开此项，然后在家中读取存档。所有放在房子原有家具位置建造位上的家具都会打包成屋外空地上的包裹，因为没有此模组时游戏里没有这些建造位。游戏中没有包裹的房子原有家具（比如仓库管理员家里的办公杂物）会从屋外空地或仓库放回原处。然后把仓库里的东西全部取出，存档、退出游戏，再删除 PackageBank.dll。package-bank.log 会列出每件家具，以及无法打包或放回的家具（比如里面还有物品）。",
+      "text": "Activa esto antes de quitar Package Bank y luego carga tu partida en casa. Cada mueble que esté en un hueco donde había un mueble de la casa se guarda en un paquete en el patio, porque el juego sin el mod no tiene ese hueco. Los muebles de la casa para los que el juego no tiene paquete (por ejemplo, los trastos de oficina de la casa del Encargado del almacén) vuelven a su sitio, desde el patio o desde el banco. Después saca todo del banco, guarda, sal y elimina PackageBank.dll. package-bank.log enumera todos los muebles y los que no se pudieron empaquetar o devolver a su sitio (por ejemplo, uno que aún tiene objetos dentro)."
+    }
+  }
+}
