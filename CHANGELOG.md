@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.2
+
+- Putting back the furniture the house came with (the repair for older saves, and UninstallPrep) now goes by the house you live in. It works at the lighthouse too, and when another mod puts a survivor in someone else's home.
+
 ## 0.9.1
 
 - Now in Spanish too. This is a machine translation. For Spanish you need Exiled's Toolkit 0.53.1 or later.

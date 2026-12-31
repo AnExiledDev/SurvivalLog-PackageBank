@@ -58,6 +58,8 @@ public class UninstallBoxedTests
     private const int Chapter = 1;
     private const int WarehouseManager = 3;
 
+    private const int Lighthouse = 101;
+
     private static readonly HashSet<int> Boxed = new() { Crate, Shelf, FlowerBed };
     private static readonly HashSet<int> NoneBlocked = new();
 
@@ -76,6 +78,15 @@ public class UninstallBoxedTests
             packages ?? Array.Empty<(long, int)>(),
             banked ?? Array.Empty<(int, int)>(),
             new HashSet<int>());
+
+    [Fact]
+    public void A_crate_of_another_home_does_not_go_back_at_the_lighthouse()
+    {
+        var plan = FixtureRepair.FindBoxed(Rows, Chapter, Lighthouse, Home(packages: new[] { (900L, Crate) }), Boxed, NoneBlocked);
+
+        Assert.Empty(plan.SetDown);
+        Assert.Single(plan.Kept);
+    }
 
     [Fact]
     public void A_packed_crate_in_the_yard_goes_back_where_it_stood()
@@ -142,7 +153,7 @@ public class UninstallBoxedTests
     [Fact]
     public void The_crate_of_another_character_is_not_set_down_in_this_home()
     {
-        var plan = FixtureRepair.FindBoxed(Rows, Chapter, playerSelectId: 1, Home(packages: new[] { (900L, Crate) }), Boxed, NoneBlocked);
+        var plan = FixtureRepair.FindBoxed(Rows, Chapter, homeId: 1, Home(packages: new[] { (900L, Crate) }), Boxed, NoneBlocked);
 
         Assert.Empty(plan.SetDown);
         Assert.Single(plan.Kept);

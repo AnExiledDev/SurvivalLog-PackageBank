@@ -71,20 +71,20 @@ public static class FixtureRepair
 
     /// <summary>
     /// A fixture of the home, on a fixed point, that an older Pack up took but this one does not (see IsTakenByOldPackUp),
-    /// which the game sets down for this save (as AgentManager.LoadFurnitureFromGuidance picks rows), and that no longer
-    /// stands. Each gets one copy to take away: a placed one first (it holds a build spot), then a yard package, then a
+    /// which the game sets down for this save (as AgentManager.LoadFurnitureFromGuidance picks rows, by the home the run
+    /// is in: a survivor's id, or 101 for the lighthouse), and that no longer stands. Each gets one copy to take away: a placed one first (it holds a build spot), then a yard package, then a
     /// bank entry. A fixture with no copy left is set down again only when it has no Remove and the game recorded taking
     /// it down: only Pack up can take such a piece down, while a ladder the record holds may be one the player removed on
     /// the Layout screen.
     /// </summary>
-    public static IReadOnlyList<LostFixture> Find(IEnumerable<FixtureRow> rows, int chapterId, int playerSelectId, HomeCopies home)
+    public static IReadOnlyList<LostFixture> Find(IEnumerable<FixtureRow> rows, int chapterId, int homeId, HomeCopies home)
     {
         var lost = new List<LostFixture>();
         var seen = new HashSet<int>();
 
         foreach (var row in rows)
         {
-            if (!IsTakenByOldPackUp(row) || !CanSetDownAgain(row) || !IsLoaded(row, chapterId, playerSelectId)) continue;
+            if (!IsTakenByOldPackUp(row) || !CanSetDownAgain(row) || !IsLoaded(row, chapterId, homeId)) continue;
             if (home.Standing.Contains(row.FurnitureId) || !seen.Add(row.FurnitureId)) continue;
 
             var copy = CopyOf(home, row.FurnitureId);
@@ -102,7 +102,7 @@ public static class FixtureRepair
     /// taken right now (a piece on the spot where house furniture stood). Every other copy is kept, for the player to place.
     /// Pieces already placed elsewhere are fine without the mod and are left alone.
     /// </summary>
-    public static UninstallPlan FindBoxed(IEnumerable<FixtureRow> rows, int chapterId, int playerSelectId, HomeCopies home, IReadOnlySet<int> boxed, IReadOnlySet<int> blocked)
+    public static UninstallPlan FindBoxed(IEnumerable<FixtureRow> rows, int chapterId, int homeId, HomeCopies home, IReadOnlySet<int> boxed, IReadOnlySet<int> blocked)
     {
         var copies = new List<(int ConfigId, FixtureCopy Copy)>();
 
@@ -121,7 +121,7 @@ public static class FixtureRepair
         foreach (var row in rows)
         {
             if (!boxed.Contains(row.FurnitureId) || row.MapType is not (null or PackRules.HomeMapType)) continue;
-            if (!CanSetDownAgain(row) || !IsLoaded(row, chapterId, playerSelectId)) continue;
+            if (!CanSetDownAgain(row) || !IsLoaded(row, chapterId, homeId)) continue;
             if (home.Standing.Contains(row.FurnitureId) || blocked.Contains(row.FurnitureId)) continue;
 
             places.Add(row.FurnitureId);
@@ -182,10 +182,10 @@ public static class FixtureRepair
         };
     }
 
-    private static bool IsLoaded(FixtureRow row, int chapterId, int playerSelectId)
+    private static bool IsLoaded(FixtureRow row, int chapterId, int homeId)
     {
         if (row.IsLootSeed || !IsLoadedInChapter(row.ChapterType, chapterId)) return false;
-        if (playerSelectId > 0 && row.PlayerSelectId > 0 && row.PlayerSelectId != playerSelectId) return false;
+        if (homeId > 0 && row.PlayerSelectId > 0 && row.PlayerSelectId != homeId) return false;
 
         return chapterId is < 1000 or > 1999 || row.MapPointId <= 0 || row.MapChapter == chapterId;
     }

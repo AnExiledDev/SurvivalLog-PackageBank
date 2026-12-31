@@ -64,8 +64,9 @@ internal sealed class HomeFixtures
 
         var chapter = save.InitChapterId;
         var character = ConfigManager.GetCurrentPlayerSelectId();
+        var home = ChallengeHomeRules.ResolveHomeId(chapter, character);
         var rows = Rows(config, table);
-        var lost = FixtureRepair.Find(rows, chapter, character, Copies(config, agents, build, banked, OldPackUpFixtures(rows)));
+        var lost = FixtureRepair.Find(rows, chapter, home, Copies(config, agents, build, banked, OldPackUpFixtures(rows)));
         var setDown = new List<string>();
         var kept = new List<string>();
 
@@ -103,8 +104,9 @@ internal sealed class HomeFixtures
 
         var chapter = save.InitChapterId;
         var character = ConfigManager.GetCurrentPlayerSelectId();
+        var home = ChallengeHomeRules.ResolveHomeId(chapter, character);
         var rows = Rows(config, table);
-        var plan = FixtureRepair.FindBoxed(rows, chapter, character, Copies(config, agents, build, banked, boxed), boxed, blocked);
+        var plan = FixtureRepair.FindBoxed(rows, chapter, home, Copies(config, agents, build, banked, boxed), boxed, blocked);
         var isSetDown = false;
 
         foreach (var piece in plan.SetDown)

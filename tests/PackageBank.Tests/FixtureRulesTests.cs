@@ -133,7 +133,7 @@ public class FixtureRepairTests
     [Fact]
     public void Another_characters_entrance_is_not_made()
     {
-        var lost = FixtureRepair.Find(new[] { EntranceRow }, Chapter, playerSelectId: 1, Copies(packages: new[] { (900L, Entrance) }));
+        var lost = FixtureRepair.Find(new[] { EntranceRow }, Chapter, homeId: 1, Copies(packages: new[] { (900L, Entrance) }));
 
         Assert.Empty(lost);
     }
