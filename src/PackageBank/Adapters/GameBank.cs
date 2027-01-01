@@ -557,8 +557,29 @@ internal sealed class GameBank : IBankGame
         return new BankState(BankPlace.Home, _shop.IsOpen(), MenuOpenOn(), isChinese);
     }
 
-    /// <summary>Once per loaded save: a fixture an older Pack up took (the basement entrance) goes back where the game puts it.</summary>
+    /// <summary>
+    /// Once per loaded save: a fixture an older Pack up took (the basement entrance) goes back where the game puts it.
+    /// This runs on every refresh, window shut or not. A save that was already checked, or a player away from home,
+    /// returns before the bank's entries are read: that read walks all of the save's counters whenever any of them changed.
+    /// </summary>
     private void RepairFixtures(ConfigManager config, AgentManager agents, LeadingRole role, BuildComponent build, Il2CppSystem.Collections.Generic.Dictionary<string, int> counters)
+    {
+        try
+        {
+            if (_fixtures.IsChecked(agents) || !HomeFixtures.IsAtHome(config, role)) return;
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("set the home's fixtures down again", ex);
+
+            return;
+        }
+
+        RepairFixturesOnce(config, agents, role, build, counters);
+    }
+
+    /// <summary>Kept apart from RepairFixtures: its lambdas capture the parameters, and C# makes that closure as the method starts.</summary>
+    private void RepairFixturesOnce(ConfigManager config, AgentManager agents, LeadingRole role, BuildComponent build, Il2CppSystem.Collections.Generic.Dictionary<string, int> counters)
     {
         try
         {

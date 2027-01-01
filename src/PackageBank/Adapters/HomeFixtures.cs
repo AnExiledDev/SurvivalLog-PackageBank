@@ -26,6 +26,9 @@ internal sealed class HomeFixtures
     /// <summary>The fixtures one repair set down again and the ones that would not go, by name.</summary>
     public sealed record Outcome(IReadOnlyList<string> SetDown, IReadOnlyList<string> Kept);
 
+    /// <summary>Whether this loaded save was already checked, so the caller can skip reading what a repair needs.</summary>
+    public bool IsChecked(AgentManager agents) => agents.Pointer == _checked;
+
     /// <summary>True when something was set down again, so the shop's counts change.</summary>
     public bool RepairOnce(
         ConfigManager config,

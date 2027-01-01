@@ -1,8 +1,9 @@
 # Changelog
 
-## 0.9.2
+## 0.9.3
 
 - Putting back the furniture the house came with (the repair for older saves, and UninstallPrep) now goes by the house you live in. It works at the lighthouse too, and when another mod puts a survivor in someone else's home.
+- Package Bank does less work in the background while you're at home.
 
 ## 0.9.1
 
